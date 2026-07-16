@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "copy-worker": "node scripts/copy-worker.js",
+    "postinstall": "node scripts/copy-worker.js"
   },
   "dependencies": {
     "@emailjs/nodejs": "*",
