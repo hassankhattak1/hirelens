@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
-
-// Explicitly import the pdf.worker.mjs module so that Next.js Turbopack bundles it 
-// into the server chunks directory, resolving runtime worker lookup failures.
-import "pdfjs-dist/legacy/build/pdf.worker.mjs";
 
 const COMMON_SKILLS = [
   "React",

@@ -253,6 +253,7 @@ export default function SeekerDashboard() {
             match_score,
             jobs (
               title,
+              auto_generated_filters,
               users!hr_id (
                 full_name,
                 hr_profiles (
@@ -272,7 +273,7 @@ export default function SeekerDashboard() {
             id: app.id,
             jobId: app.job_id,
             jobTitle: app.jobs?.title || "Unknown Position",
-            company: (Array.isArray(app.jobs?.users?.hr_profiles) ? app.jobs?.users?.hr_profiles[0] : app.jobs?.users?.hr_profiles)?.company_name || app.jobs?.users?.full_name || "HireLens Employer",
+            company: app.jobs?.auto_generated_filters?.company_name || (Array.isArray(app.jobs?.users?.hr_profiles) ? app.jobs?.users?.hr_profiles[0] : app.jobs?.users?.hr_profiles)?.company_name || app.jobs?.users?.full_name || "HireLens Employer",
             resumeName: app.resume_url ? app.resume_url.split("/").pop() || "resume.pdf" : "resume.pdf",
             status: app.eligibility_status || "pending",
             appliedAt: app.applied_at ? app.applied_at.split("T")[0] : "",
@@ -591,7 +592,7 @@ export default function SeekerDashboard() {
         onClose={() => setActiveChatAppId(null)}
         currentUserRole="seeker"
         title={activeChatJobTitle}
-        subtitle={`Recruiter: ${activeChatRecruiterName}`}
+        subtitle={`Company: ${activeChatRecruiterName}`}
       />
     </div>
   );
