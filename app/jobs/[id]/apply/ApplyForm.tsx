@@ -199,6 +199,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           jobSeekerId: authUser.id,
           resumeUrl,
           parsedData,
+          resumeText,
         }),
       });
 
@@ -210,38 +211,40 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
         return;
       }
 
-      // 4. Optionally score semantic fit via Groq LLM in parallel/background
-      try {
-        const textToMatch = `Skills: ${parsedData.skills?.join(", ") || ""}. Experience: ${parsedData.years_experience} years. Education: ${parsedData.education || ""}.`;
-        
-        const matchRes = await fetch("/api/ai/match-resume", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            jobDescription: job.description,
-            resumeText: textToMatch,
-          }),
-        });
+      // 4. Optionally score semantic fit via Groq LLM in parallel/background for eligible candidates only
+      if (applyJson.eligibility_status === "eligible") {
+        try {
+          const textToMatch = `Skills: ${parsedData.skills?.join(", ") || ""}. Experience: ${parsedData.years_experience} years. Education: ${parsedData.education || ""}.`;
+          
+          const matchRes = await fetch("/api/ai/match-resume", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              jobDescription: job.description,
+              resumeText: textToMatch,
+            }),
+          });
 
-        if (matchRes.ok) {
-          const matchJson = await matchRes.json();
-          // Update application with AI Score and Explanation (including missing entities & modification ideas)
-          await supabase
-            .from("applications")
-            .update({
-              ai_score: matchJson.score,
-              ai_explanation: JSON.stringify({
-                explanation: matchJson.explanation,
-                missing_entities: matchJson.missing_entities || [],
-                modification_ideas: matchJson.modification_ideas || [],
-              }),
-            })
-            .eq("id", applyJson.id);
+          if (matchRes.ok) {
+            const matchJson = await matchRes.json();
+            // Update application with AI Score and Explanation (including missing entities & modification ideas)
+            await supabase
+              .from("applications")
+              .update({
+                ai_score: matchJson.score,
+                ai_explanation: JSON.stringify({
+                  explanation: matchJson.explanation,
+                  missing_entities: matchJson.missing_entities || [],
+                  modification_ideas: matchJson.modification_ideas || [],
+                }),
+              })
+              .eq("id", applyJson.id);
+          }
+        } catch (aiErr) {
+          console.error("AI matching failed in background:", aiErr);
         }
-      } catch (aiErr) {
-        console.error("AI matching failed in background:", aiErr);
       }
 
       router.push("/dashboard/seeker");
