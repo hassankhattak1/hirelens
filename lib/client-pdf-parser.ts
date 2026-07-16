@@ -1,10 +1,9 @@
-import * as pdfjsLib from "pdfjs-dist";
-
-// Set worker source using CDN matching the installed version
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js";
-
 export async function extractTextFromPdf(file: File): Promise<string> {
   try {
+    // Dynamically import pdfjs-dist to avoid loading browser-globals on the server during SSR/Build page collection
+    const pdfjsLib = await import("pdfjs-dist");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js";
+
     const arrayBuffer = await file.arrayBuffer();
     const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
     const pdf = await loadingTask.promise;
