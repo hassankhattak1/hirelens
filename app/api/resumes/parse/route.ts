@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { getDocumentProxy, extractText } from "unpdf";
+// @ts-ignore
+import pdf from "pdf-parse/lib/pdf-parse";
 
 const COMMON_SKILLS = [
   "React",
@@ -68,10 +69,10 @@ export async function POST(request: Request) {
         arrayBuf = await data.arrayBuffer();
       }
 
-      // Parse PDF to text using the serverless unpdf library
-      const pdf = await getDocumentProxy(new Uint8Array(arrayBuf));
-      const { text: extractedText } = await extractText(pdf, { mergePages: true });
-      text = extractedText || "";
+      // Parse PDF to text using the pure JS pdf-parse library
+      const dataBuffer = Buffer.from(arrayBuf);
+      const parsedPdf = await pdf(dataBuffer);
+      text = parsedPdf.text || "";
     } else {
       return NextResponse.json(
         { error: "Either resumeUrl or rawText is required" },
