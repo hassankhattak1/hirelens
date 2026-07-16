@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Briefcase, ArrowLeft, Loader2, FileText, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { extractTextFromPdf } from "@/lib/client-pdf-parser";
 
 interface ApplyInputs {
   name: string;
@@ -36,6 +37,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
   const [statusMsg, setStatusMsg] = useState("");
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const {
     register,
@@ -95,8 +97,25 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
     if (!job) return;
 
     setLoading(true);
+    setPdfError(null);
     setUploadProgress(0);
-    setStatusMsg("Preparing file upload...");
+    setStatusMsg("Reading resume text client-side...");
+    
+    let resumeText = "";
+    try {
+      const file = data.resume[0];
+      resumeText = await extractTextFromPdf(file);
+      if (!resumeText.trim()) {
+        throw new Error("Empty text");
+      }
+    } catch (err: any) {
+      setPdfError("Could not read text from this PDF. Please ensure it's a text-based PDF, not a scanned image.");
+      setLoading(false);
+      setStatusMsg("");
+      setUploadProgress(null);
+      return;
+    }
+
     try {
       const { data: { user: authUser } } = await supabase.auth.getUser();
       if (!authUser) return;
@@ -157,7 +176,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ resumeUrl }),
+        body: JSON.stringify({ resumeText }),
       });
 
       const parsedData = await parseRes.json();
@@ -451,6 +470,9 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           </div>
           {errors.resume && (
             <p className="mt-1 text-xs text-red-500">{errors.resume.message}</p>
+          )}
+          {pdfError && (
+            <p className="mt-1 text-xs text-red-500">{pdfError}</p>
           )}
         </div>
 

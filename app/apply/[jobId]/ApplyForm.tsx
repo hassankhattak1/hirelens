@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Loader2, FileText, Upload, CheckCircle2, AlertCircle, Plus, X, Globe, Link2, User, Mail, Phone, Briefcase, Calendar, GraduationCap, MapPin } from "lucide-react";
+import { extractTextFromPdf } from "@/lib/client-pdf-parser";
 
 interface ApplyFormProps {
   jobId: string;
@@ -52,6 +53,7 @@ export default function ApplyForm({ jobId, jobTitle }: ApplyFormProps) {
   const [selectedFile, setSelectedFile] = useState<{ name: string; size: string } | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   const {
     register,
@@ -181,6 +183,21 @@ export default function ApplyForm({ jobId, jobTitle }: ApplyFormProps) {
     setLoading(true);
     setErrorMsg("");
     setSuccessMsg("");
+    setPdfError(null);
+
+    let resumeText = "";
+    try {
+      setLoadingStep("Extracting resume text client-side...");
+      resumeText = await extractTextFromPdf(file);
+      if (!resumeText.trim()) {
+        throw new Error("Empty text");
+      }
+    } catch (err: any) {
+      setPdfError("Could not read text from this PDF. Please ensure it's a text-based PDF, not a scanned image.");
+      setErrorMsg("Could not read text from this PDF. Please ensure it's a text-based PDF, not a scanned image.");
+      setLoading(false);
+      return;
+    }
 
     try {
       // Step 1: Upload resume file
@@ -208,7 +225,7 @@ export default function ApplyForm({ jobId, jobTitle }: ApplyFormProps) {
         const parseRes = await fetch("/api/resumes/parse", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ resumeUrl }),
+          body: JSON.stringify({ resumeText }),
         });
         if (parseRes.ok) {
           const parsed = await parseRes.json();
@@ -683,6 +700,9 @@ export default function ApplyForm({ jobId, jobTitle }: ApplyFormProps) {
               )}
               {errors.resume && (
                 <p className="mt-1 text-xs text-red-500">{errors.resume.message}</p>
+              )}
+              {pdfError && (
+                <p className="mt-1 text-xs text-red-500">{pdfError}</p>
               )}
             </div>
 
