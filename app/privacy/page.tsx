@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Shield } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | HireLens",
+  description: "Learn how we handle, process, and secure your personal and resume data.",
+};
 
 export default function PrivacyPolicy() {
   return (

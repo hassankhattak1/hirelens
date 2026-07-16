@@ -1,6 +1,5 @@
-"use client";
-
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Footer() {
   return (
@@ -12,9 +11,11 @@ export default function Footer() {
           <div className="space-y-4 col-span-1 md:col-span-1">
             <Link href="/" className="flex items-center group">
               <div className="relative flex items-center justify-center overflow-hidden bg-transparent p-0">
-                <img 
+                <Image 
                   src="/logo.png" 
                   alt="HireLens Logo" 
+                  width={34}
+                  height={34}
                   className="h-8.5 w-auto object-contain transition-all duration-500" 
                 />
               </div>

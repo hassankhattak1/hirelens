@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -100,10 +101,13 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center group">
           <div className="relative flex items-center justify-center overflow-hidden bg-transparent p-0">
-            <img 
+            <Image 
               src="/logo.png" 
               alt="HireLens Logo" 
+              width={40}
+              height={40}
               className="h-10 w-auto object-contain transition-all duration-500" 
+              priority
             />
           </div>
         </Link>

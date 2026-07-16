@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | HireLens",
+  description: "Read the terms of service governing your use of the HireLens recruitment and matching platform.",
+};
 
 export default function TermsOfService() {
   return (
