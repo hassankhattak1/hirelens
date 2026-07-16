@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -12,15 +14,88 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Match button gradient to the hero heading */
+button.bg-indigo-600,
+button.bg-indigo-650,
+a.bg-indigo-600,
+a.bg-indigo-650,
+.btn-primary-gradient {
+  background-image: linear-gradient(to right, #2563eb, #7c3aed, #71717a, #0ea5e9) !important;
+  background-size: 130% 100% !important;
+  color: #ffffff !important;
+  transition: all 0.3s ease !important;
+  border: none !important;
+}
+
+button.bg-indigo-600:hover,
+button.bg-indigo-650:hover,
+a.bg-indigo-600:hover,
+a.bg-indigo-650:hover,
+.btn-primary-gradient:hover {
+  background-image: linear-gradient(to right, #1d4ed8, #6d28d9, #52525b, #0284c7) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35) !important;
+}
+
+.dark button.bg-indigo-600,
+.dark button.bg-indigo-650,
+.dark a.bg-indigo-600,
+.dark a.bg-indigo-650,
+.dark .btn-primary-gradient {
+  background-image: linear-gradient(to right, #60a5fa, #c084fc, #e4e4e7, #7dd3fc) !important;
+  background-size: 130% 100% !important;
+  color: #09090b !important;
+  border: none !important;
+}
+
+.dark button.bg-indigo-600:hover,
+.dark button.bg-indigo-650:hover,
+.dark a.bg-indigo-600:hover,
+.dark a.bg-indigo-650:hover,
+.dark .btn-primary-gradient:hover {
+  background-image: linear-gradient(to right, #3b82f6, #a855f7, #d4d4d8, #38bdf8) !important;
+  box-shadow: 0 4px 20px rgba(168, 85, 247, 0.45) !important;
+}
+
+/* Ensure all inputs and textareas have white background and dark text across all themes */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="tel"],
+textarea,
+select {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #d4d4d8 !important;
+}
+
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="number"],
+.dark input[type="date"],
+.dark input[type="tel"],
+.dark textarea,
+.dark select {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #3f3f46 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
