@@ -1,6 +1,24 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { getDocumentProxy, extractText } from "unpdf";
+// Polyfill missing browser DOM globals for PDF.js inside Vercel's Node.js environment
+if (typeof global.DOMMatrix === "undefined") {
+  // @ts-ignore
+  global.DOMMatrix = class DOMMatrix {
+    constructor() {}
+  };
+}
+if (typeof global.Path2D === "undefined") {
+  // @ts-ignore
+  global.Path2D = class Path2D {
+    constructor() {}
+  };
+}
+if (typeof global.ImageData === "undefined") {
+  // @ts-ignore
+  global.ImageData = class ImageData {
+    constructor() {}
+  };
+}
 
 const COMMON_SKILLS = [
   "React",
@@ -68,7 +86,8 @@ export async function POST(request: Request) {
         arrayBuf = await data.arrayBuffer();
       }
 
-      // Parse PDF to text using the serverless unpdf library
+      // Parse PDF to text using the serverless unpdf library dynamically
+      const { getDocumentProxy, extractText } = await import("unpdf");
       const pdf = await getDocumentProxy(new Uint8Array(arrayBuf));
       const { text: extractedText } = await extractText(pdf, { mergePages: true });
       text = extractedText || "";
