@@ -182,7 +182,7 @@ export default function HrProfilePage() {
                   <input
                     id="fullName"
                     type="text"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="Alex Johnson"
                     disabled={loading || !userId}
                     {...register("fullName", { required: "Full name is required" })}
@@ -205,7 +205,7 @@ export default function HrProfilePage() {
                   <input
                     id="email"
                     type="email"
-                    className="block w-full rounded-lg border border-zinc-300 bg-zinc-50 py-2.5 pl-10 pr-3 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-450 cursor-not-allowed"
+                    className="block w-full rounded-lg border border-zinc-300 bg-zinc-50 min-h-[44px] py-2.5 pl-10 pr-3 text-base text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-450 cursor-not-allowed"
                     readOnly
                     disabled
                     {...register("email")}
@@ -225,7 +225,7 @@ export default function HrProfilePage() {
                   <input
                     id="phoneNumber"
                     type="tel"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="+1 (555) 000-0000"
                     disabled={loading || !userId}
                     {...register("phoneNumber", { required: "Phone number is required" })}
@@ -257,7 +257,7 @@ export default function HrProfilePage() {
                   <input
                     id="companyName"
                     type="text"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="Acme Corp"
                     disabled={loading || !userId}
                     {...register("companyName", { required: "Company name is required" })}
@@ -280,7 +280,7 @@ export default function HrProfilePage() {
                   <input
                     id="companyWebsite"
                     type="text"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-450 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-450 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="https://acme.com"
                     disabled={loading || !userId}
                     {...register("companyWebsite", {
@@ -307,7 +307,7 @@ export default function HrProfilePage() {
                   </div>
                   <select
                     id="companySize"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     disabled={loading || !userId}
                     {...register("companySize")}
                   >
@@ -332,7 +332,7 @@ export default function HrProfilePage() {
                   </div>
                   <select
                     id="industry"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     disabled={loading || !userId}
                     {...register("industry")}
                   >
@@ -360,7 +360,7 @@ export default function HrProfilePage() {
                   <input
                     id="companyAddress"
                     type="text"
-                    className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="123 Science Park Drive, Boston, USA"
                     disabled={loading || !userId}
                     {...register("companyAddress")}
@@ -375,7 +375,7 @@ export default function HrProfilePage() {
             <button
               type="submit"
               disabled={loading || !userId}
-              className="flex w-full md:w-auto min-w-[200px] items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 px-6 text-sm font-semibold text-white shadow-md hover:bg-indigo-550 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              className="flex w-full md:w-auto min-w-[200px] items-center justify-center gap-2 rounded-xl bg-indigo-600 min-h-[44px] py-2.5 px-6 text-base font-semibold text-white shadow-md hover:bg-indigo-550 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
               {loading ? (
                 <>

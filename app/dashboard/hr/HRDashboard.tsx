@@ -319,7 +319,8 @@ export default function HRDashboard() {
           )
         `)
         .eq("job_id", job.id)
-        .order("applied_at", { ascending: false });
+        .order("ai_score", { ascending: false, nullsFirst: false })
+        .order("match_score", { ascending: false });
 
       if (error) {
         console.error(error.message);
@@ -781,16 +782,34 @@ export default function HRDashboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                <CandidateScoresBarChart data={applicants.map(a => ({ name: a.fullName, score: a.match_score || 0 }))} />
+                {/* Sort indicator */}
+                <div className="flex items-center justify-between bg-zinc-150/50 dark:bg-zinc-900/50 px-3 py-2 rounded-lg border border-zinc-200/60 dark:border-zinc-800/80">
+                  <span className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5 font-medium">
+                    <svg className="h-3.5 w-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                    </svg>
+                    Sorted by: <span className="font-bold text-zinc-900 dark:text-zinc-200">Best Match</span>
+                  </span>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {applicants.length} {applicants.length === 1 ? "applicant" : "applicants"}
+                  </span>
+                </div>
+
+                <CandidateScoresBarChart data={applicants.map(a => ({ name: a.fullName, score: a.ai_score !== null && a.ai_score !== undefined ? a.ai_score : (a.match_score || 0) }))} />
                 {applicants.map((app) => (
                   <div
                     key={app.id}
                     className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 hover:shadow-md transition-shadow"
                   >
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-bold text-zinc-900 dark:text-white">{app.fullName}</h4>
-                        <p className="text-xs text-zinc-500 mt-0.5">{app.email} • {app.phone}</p>
+                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="font-bold text-zinc-900 dark:text-white">{app.fullName}</h4>
+                          <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 ring-1 ring-inset ring-indigo-700/20">
+                            {app.ai_score !== null && app.ai_score !== undefined ? `${app.ai_score}% Match` : `${app.match_score}% Match`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-500 mt-1">{app.email} • {app.phone}</p>
                         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                           <span>{app.parsed_data.years_experience}y Exp</span>
                           <span>•</span>
@@ -799,7 +818,7 @@ export default function HRDashboard() {
                       </div>
 
                       {/* Scores & Status */}
-                      <div className="text-right flex flex-col items-end">
+                      <div className="sm:text-right flex flex-col items-start sm:items-end flex-shrink-0">
                         <span
                           className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${
                             app.eligibility_status === "eligible"

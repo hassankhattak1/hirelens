@@ -160,7 +160,7 @@ export default function LoginForm() {
             <input
               id="email"
               type="email"
-              className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder="you@example.com"
               disabled={loading}
               {...register("email", {
@@ -189,7 +189,7 @@ export default function LoginForm() {
             <input
               id="password"
               type={showPassword ? "text" : "password"}
-              className="block w-full rounded-lg border border-zinc-300 bg-white py-2.5 pl-10 pr-11 text-sm placeholder-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              className="block w-full rounded-lg border border-zinc-300 bg-white min-h-[44px] py-2.5 pl-10 pr-11 text-base placeholder-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               placeholder="••••••••"
               disabled={loading}
               {...register("password", { required: "Password is required" })}
@@ -211,7 +211,7 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 px-4 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 min-h-[44px] py-2.5 px-4 text-base font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
         >
           {loading ? (
             <>

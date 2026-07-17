@@ -423,7 +423,7 @@ export default function HomeClient() {
 
           {/* Horizontal side-by-side cards track with center zoom and side blurs (swiping right to left) */}
           <div className="relative w-full flex items-center justify-center h-[420px]">
-            <div className="relative w-[320px] h-[380px] flex items-center justify-center">
+            <div className="relative w-[290px] sm:w-[320px] h-[380px] flex items-center justify-center">
               
               {/* Card 1 (Odd) - Spectrum Glow (Active at 0.10) */}
               <motion.div
@@ -433,7 +433,7 @@ export default function HomeClient() {
                   opacity: card1Opacity,
                   filter: card1Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-indigo-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(99,102,241,0.25)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-indigo-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(99,102,241,0.25)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
@@ -457,7 +457,7 @@ export default function HomeClient() {
                   opacity: card2Opacity,
                   filter: card2Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-white">
@@ -481,7 +481,7 @@ export default function HomeClient() {
                   opacity: card3Opacity,
                   filter: card3Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-purple-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(168,85,247,0.25)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-purple-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(168,85,247,0.25)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
@@ -505,7 +505,7 @@ export default function HomeClient() {
                   opacity: card4Opacity,
                   filter: card4Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-white">
@@ -529,7 +529,7 @@ export default function HomeClient() {
                   opacity: card5Opacity,
                   filter: card5Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-blue-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(59,130,246,0.25)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-blue-500/40 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(59,130,246,0.25)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
@@ -553,7 +553,7 @@ export default function HomeClient() {
                   opacity: card6Opacity,
                   filter: card6Filter,
                 }}
-                className="absolute w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
+                className="absolute w-[290px] sm:w-[320px] h-[380px] bg-zinc-900 border border-white/20 rounded-2xl p-8 flex flex-col justify-between shadow-[0_0_35px_rgba(255,255,255,0.15)] backface-hidden"
               >
                 <div className="space-y-4">
                   <div className="h-12 w-12 rounded-xl bg-white/5 flex items-center justify-center text-white">

@@ -172,28 +172,18 @@ export default function Navbar() {
 
         {/* Mobile View Controls */}
         <div className="flex md:hidden items-center gap-3">
-          {user ? (
-            <Link
-              href={getDashboardUrl()}
-              className="flex items-center gap-1.5 rounded-xl border border-zinc-200/80 bg-white/50 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:text-indigo-650 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-300 dark:hover:text-indigo-400 transition-all"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              Dashboard
-            </Link>
-          ) : (
-            /* Hamburger Menu Toggle */
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle Navigation Menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/50 text-zinc-700 hover:bg-white hover:text-indigo-655 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-300 dark:hover:text-indigo-400 dark:hover:bg-zinc-950/50 transition-all pointer-events-auto cursor-pointer"
-            >
-              <div className="relative w-5 h-5 flex items-center justify-center">
-                <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "rotate-45" : "-translate-y-1.5"}`} />
-                <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "opacity-0" : "opacity-100"}`} />
-                <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "-rotate-45" : "translate-y-1.5"}`} />
-              </div>
-            </button>
-          )}
+          {/* Hamburger Menu Toggle */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Toggle Navigation Menu"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/50 text-zinc-700 hover:bg-white hover:text-indigo-655 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-300 dark:hover:text-indigo-400 dark:hover:bg-zinc-950/50 transition-all pointer-events-auto cursor-pointer"
+          >
+            <div className="relative w-5 h-5 flex items-center justify-center">
+              <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "rotate-45" : "-translate-y-1.5"}`} />
+              <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "opacity-0" : "opacity-100"}`} />
+              <span className={`absolute left-0 w-5 h-0.5 bg-current rounded-full transition-all duration-300 ${isOpen ? "-rotate-45" : "translate-y-1.5"}`} />
+            </div>
+          </button>
         </div>
       </div>
 
@@ -245,46 +235,49 @@ export default function Navbar() {
                 >
                   About
                 </a>
-                <a
-                  href="/#vision"
+
+                {/* Jobs Link - Always accessible */}
+                <Link
+                  href="/jobs"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40 transition-all"
+                  className={`flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    isActive("/jobs")
+                      ? "bg-indigo-50/80 text-indigo-655 dark:bg-indigo-950/40 dark:text-indigo-400"
+                      : "text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-305 dark:hover:bg-zinc-800/40"
+                  }`}
                 >
-                  Our Vision
-                </a>
-                <a
-                  href="/#features"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40 transition-all"
-                >
-                  Features
-                </a>
-                {user && (
+                  <Search className="h-4 w-4 text-indigo-650 dark:text-indigo-400" />
+                  Jobs
+                </Link>
+
+                {user ? (
+                  <Link
+                    href={getDashboardUrl()}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                      isActive("/dashboard")
+                        ? "bg-indigo-50/80 text-indigo-655 dark:bg-indigo-950/40 dark:text-indigo-400"
+                        : "text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-305 dark:hover:bg-zinc-800/40"
+                    }`}
+                  >
+                    <LayoutDashboard className="h-4 w-4 text-indigo-650 dark:text-indigo-400" />
+                    View Dashboard
+                  </Link>
+                ) : (
                   <>
                     <Link
-                      href="/jobs"
+                      href="/login"
                       onClick={() => setIsOpen(false)}
-                      className={`flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
-                        isActive("/jobs")
-                          ? "bg-indigo-50/80 text-indigo-655 dark:bg-indigo-950/40 dark:text-indigo-400"
-                          : "text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
-                      }`}
+                      className="flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40 transition-all"
                     >
-                      <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                      Browse Jobs
+                      Login
                     </Link>
-
                     <Link
-                      href={getDashboardUrl()}
+                      href="/signup"
                       onClick={() => setIsOpen(false)}
-                      className={`flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
-                        isActive("/dashboard")
-                          ? "bg-indigo-50/80 text-indigo-655 dark:bg-indigo-950/40 dark:text-indigo-400"
-                          : "text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
-                      }`}
+                      className="flex items-center gap-3 p-3 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-700 hover:bg-zinc-100/60 dark:text-zinc-300 dark:hover:bg-zinc-800/40 transition-all"
                     >
-                      <LayoutDashboard className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                      Dashboard
+                      Sign Up
                     </Link>
                   </>
                 )}

@@ -168,7 +168,7 @@ export default function PostJobForm() {
             <input
               id="title"
               type="text"
-              className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               placeholder="e.g. Senior React Developer"
               {...register("title", { required: "Job title is required" })}
             />
@@ -186,7 +186,7 @@ export default function PostJobForm() {
               id="company_name"
               type="text"
               placeholder="e.g. Hassan Khattak's Company"
-              className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               {...register("company_name", { required: "Company Name is required" })}
             />
             {errors.company_name && (
@@ -204,7 +204,7 @@ export default function PostJobForm() {
                 id="location"
                 type="text"
                 placeholder="e.g. Remote, San Francisco"
-                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 {...register("location", { required: "Location is required" })}
               />
               {errors.location && (
@@ -220,7 +220,7 @@ export default function PostJobForm() {
                 id="salary"
                 type="text"
                 placeholder="e.g. $90k - $120k, Competitive"
-                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 {...register("salary", { required: "Salary is required" })}
               />
               {errors.salary && (
@@ -236,7 +236,7 @@ export default function PostJobForm() {
                 id="created_at"
                 type="date"
                 defaultValue={new Date().toISOString().split("T")[0]}
-                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 {...register("created_at", { required: "Date Posted is required" })}
               />
               {errors.created_at && (
@@ -251,7 +251,7 @@ export default function PostJobForm() {
               <select
                 id="expiration_days"
                 defaultValue="30"
-                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 min-h-[44px] py-2.5 px-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 {...register("expiration_days", { required: "Expiration period is required" })}
               >
                 <option value="7">7 Days</option>
@@ -270,7 +270,7 @@ export default function PostJobForm() {
             <textarea
               id="description"
               rows={8}
-              className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-sm placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-700"
+              className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-3 text-base placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-700"
               placeholder="Outline the responsibilities, required skills (e.g. React, TypeScript), minimum experience years (e.g. 3 years), minimum education requirements, and benefits..."
               {...register("description", { required: "Job description is required" })}
             />
@@ -285,7 +285,7 @@ export default function PostJobForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 py-3 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
+            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 min-h-[44px] text-base font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
           >
             {loading ? (
               <>

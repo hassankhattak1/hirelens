@@ -284,7 +284,7 @@ export default function SignupForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 min-h-[44px] py-2.5 text-base font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer"
           >
             {loading ? (
               <>
@@ -351,7 +351,7 @@ export default function SignupForm() {
             <button
               type="button"
               onClick={() => setValue("role", "seeker")}
-              className={`flex items-center justify-center gap-2 rounded-xl border-2 py-3 text-sm font-semibold transition-all ${selectedRole === "seeker"
+              className={`flex items-center justify-center gap-2 rounded-xl border-2 min-h-[44px] py-2.5 text-base font-semibold transition-all ${selectedRole === "seeker"
                   ? "border-blue-600 bg-blue-50/50 text-blue-750"
                   : "border-zinc-200 text-zinc-505 hover:border-zinc-300 hover:text-zinc-700"
                 }`}
@@ -362,7 +362,7 @@ export default function SignupForm() {
             <button
               type="button"
               onClick={() => setValue("role", "hr")}
-              className={`flex items-center justify-center gap-2 rounded-xl border-2 py-3 text-sm font-semibold transition-all ${selectedRole === "hr"
+              className={`flex items-center justify-center gap-2 rounded-xl border-2 min-h-[44px] py-2.5 text-base font-semibold transition-all ${selectedRole === "hr"
                   ? "border-blue-600 bg-blue-50/50 text-blue-750"
                   : "border-zinc-200 text-zinc-505 hover:border-zinc-300 hover:text-zinc-700"
                 }`}
@@ -392,7 +392,7 @@ export default function SignupForm() {
                 <input
                   id="name"
                   type="text"
-                  className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                  className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                   placeholder="Jane Doe"
                   {...register("name", { required: "Full name is required" })}
                 />
@@ -414,7 +414,7 @@ export default function SignupForm() {
                 <input
                   id="email"
                   type="email"
-                  className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                  className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                   placeholder="jane@company.com"
                   {...register("email", {
                     required: "Email is required",
@@ -442,7 +442,7 @@ export default function SignupForm() {
                 <input
                   id="phone"
                   type="tel"
-                  className="block w-full rounded-xl border border-zinc-355 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                  className="block w-full rounded-xl border border-zinc-355 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                   placeholder="+1 (555) 000-0000"
                   {...register("phone", { required: "Phone number is required" })}
                 />
@@ -464,7 +464,7 @@ export default function SignupForm() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-11 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                  className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-11 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                   placeholder="••••••••"
                   {...register("password", {
                     required: "Password is required",
@@ -509,7 +509,7 @@ export default function SignupForm() {
                   <input
                     id="companyName"
                     type="text"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="Acme Corp"
                     {...register("companyName", { required: "Company name is required" })}
                   />
@@ -531,7 +531,7 @@ export default function SignupForm() {
                   <input
                     id="companyWebsite"
                     type="text"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="https://acme.com"
                     {...register("companyWebsite", {
                       pattern: {
@@ -570,7 +570,7 @@ export default function SignupForm() {
                     id="experienceYears"
                     type="number"
                     min="0"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     {...register("experienceYears", { required: "Experience is required" })}
                   />
                 </div>
@@ -590,7 +590,7 @@ export default function SignupForm() {
                   </div>
                   <select
                     id="education"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     {...register("education", { required: "Education is required" })}
                   >
                     <option value="High School">High School</option>
@@ -615,7 +615,7 @@ export default function SignupForm() {
                     type="number"
                     min="18"
                     max="100"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     {...register("age", { required: "Age is required" })}
                   />
                 </div>
@@ -636,7 +636,7 @@ export default function SignupForm() {
                   <input
                     id="location"
                     type="text"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="New York, USA"
                     {...register("location", { required: "Location is required" })}
                   />
@@ -658,7 +658,7 @@ export default function SignupForm() {
                   <input
                     id="skills"
                     type="text"
-                    className="block w-full rounded-xl border border-zinc-350 bg-white py-2.5 pl-10 pr-3 text-sm placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base placeholder-zinc-400 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     placeholder="React, TypeScript, Next.js, Node.js"
                     {...register("skills")}
                   />
@@ -672,7 +672,7 @@ export default function SignupForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer mt-4"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 min-h-[44px] py-2.5 text-base font-semibold text-white shadow-md hover:bg-indigo-500 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 transition-all cursor-pointer mt-4"
         >
           {loading ? (
             <>

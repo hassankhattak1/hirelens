@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     // 1. Auto-seed check: if database is empty, seed 4 sample tech jobs linked to a registered HR Recruiter
-    const { count } = await supabaseAdmin
+    const { count: initialCount } = await supabaseAdmin
       .from("jobs")
       .select("*", { count: "exact", head: true });
 
-    if (count === 0) {
+    if (initialCount === 0) {
       // Find the first user with role 'hr'
       const { data: hrUser } = await supabaseAdmin
         .from("users")
@@ -101,8 +101,17 @@ export async function GET() {
       }
     }
 
-    // 2. Fetch all jobs (including the seeded ones)
-    const { data: jobs, error } = await supabaseAdmin
+    const { searchParams } = new URL(request.url);
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const pageSize = parseInt(searchParams.get("pageSize") || "10", 10);
+
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    const today = new Date().toISOString().split("T")[0];
+
+    // 2. Fetch jobs with range pagination
+    const { data: jobs, error, count } = await supabaseAdmin
       .from("jobs")
       .select(`
         *,
@@ -113,10 +122,12 @@ export async function GET() {
             company_website
           )
         )
-      `)
+      `, { count: "exact" })
       .neq("moderation_status", "rejected")
       .eq("status", "open")
-      .order("created_at", { ascending: false });
+      .or(`auto_generated_filters->>deadline.gte.${today},auto_generated_filters->>deadline.is.null`)
+      .order("created_at", { ascending: false })
+      .range(from, to);
 
     if (error) {
       return NextResponse.json(
@@ -125,14 +136,10 @@ export async function GET() {
       );
     }
 
-    const today = new Date().toISOString().split("T")[0];
-    const activeJobs = jobs.filter((job: any) => {
-      const deadline = job.auto_generated_filters?.deadline;
-      if (!deadline) return true; // No deadline means it doesn't expire
-      return deadline >= today;
-    });
-
-    return NextResponse.json(activeJobs, { status: 200 });
+    return NextResponse.json({
+      jobs: jobs || [],
+      totalCount: count || 0
+    }, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(
       { error: error?.message || "Internal Server Error" },

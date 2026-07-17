@@ -388,7 +388,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           <input
             id="name"
             type="text"
-            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white py-2.5 px-3 text-sm placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
+            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
             placeholder="John Doe"
             {...register("name", { required: "Full name is required" })}
           />
@@ -405,7 +405,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           <input
             id="email"
             type="email"
-            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white py-2.5 px-3 text-sm placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
+            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-450 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
             placeholder="john@example.com"
             {...register("email", {
               required: "Email is required",
@@ -428,7 +428,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           <input
             id="phone"
             type="tel"
-            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white py-2.5 px-3 text-sm placeholder-zinc-455 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
+            className="mt-1 block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 px-3 text-base placeholder-zinc-455 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900"
             placeholder="+1 (555) 123-4567"
             {...register("phone", { required: "Phone number is required" })}
           />
@@ -452,19 +452,19 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
                 >
                   <span>Upload a file</span>
                   <input
-                    id="resume"
-                    type="file"
-                    accept=".pdf"
-                    className="sr-only"
-                    {...register("resume", {
-                      required: "Resume is required",
-                      validate: (fileList) => {
-                        if (!fileList || fileList.length === 0) return "Resume is required";
-                        const file = fileList[0];
-                        const isValidType = file.type === "application/pdf" || file.name.endsWith(".pdf");
-                        return isValidType || "Only PDF files are allowed";
-                      },
-                    })}
+                     id="resume"
+                     type="file"
+                     accept=".pdf"
+                     className="sr-only"
+                     {...register("resume", {
+                       required: "Resume is required",
+                       validate: (fileList) => {
+                         if (!fileList || fileList.length === 0) return "Resume is required";
+                         const file = fileList[0];
+                         const isValidType = file.type === "application/pdf" || file.name.endsWith(".pdf");
+                         return isValidType || "Only PDF files are allowed";
+                       },
+                     })}
                   />
                 </label>
               </div>
@@ -487,7 +487,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 py-3 text-sm font-semibold text-white shadow-md hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-8 min-h-[44px] text-base font-semibold text-white shadow-md hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             {loading ? (
               <>
