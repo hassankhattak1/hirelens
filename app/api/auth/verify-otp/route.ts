@@ -93,7 +93,6 @@ export async function POST(request: Request) {
         full_name: fullName,
         phone: phone || null,
         email_verified: true,
-        saved_password: password,
       });
 
     if (dbError) {

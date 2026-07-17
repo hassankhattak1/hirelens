@@ -525,19 +525,9 @@ export default function SuperadminDashboard() {
       if (error) {
         setProfileErrorMsg(error.message);
       } else {
-        // Save to users table
-        const { error: dbErr } = await supabase
-          .from("users")
-          .update({ saved_password: profilePassword })
-          .eq("id", currentUser?.id);
-
-        if (dbErr) {
-          setProfileErrorMsg(dbErr.message);
-        } else {
-          setProfileSuccessMsg("Password updated successfully.");
-          setProfilePassword("");
-          setConfirmPassword("");
-        }
+        setProfileSuccessMsg("Password updated successfully.");
+        setProfilePassword("");
+        setConfirmPassword("");
       }
     } catch (err: any) {
       setProfileErrorMsg(err?.message || "Failed to update password.");

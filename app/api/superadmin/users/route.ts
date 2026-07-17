@@ -120,7 +120,6 @@ export async function POST(request: Request) {
         role,
         full_name: fullName,
         phone: phone || null,
-        saved_password: password,
       });
 
     if (dbError) {

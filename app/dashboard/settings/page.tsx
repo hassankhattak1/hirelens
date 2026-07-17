@@ -446,14 +446,6 @@ export default function SeekerSettingsPage() {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      
-      // Update saved_password in database
-      const { error: dbErr } = await supabase
-        .from("users")
-        .update({ saved_password: newPassword })
-        .eq("id", userId);
-        
-      if (dbErr) throw dbErr;
 
       setNewPassword("");
       setConfirmPassword("");
