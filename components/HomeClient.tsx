@@ -1,14 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import { ArrowRight, Shield, Cpu, Zap, Target, Compass, Users, Award, Sparkles, Search, CheckCircle2 } from "lucide-react";
 import { motion, useMotionValue, useSpring, useScroll, useTransform, useMotionTemplate } from "framer-motion";
 import React, { useEffect, useState, useRef } from "react";
 import InteractiveStars from "@/components/InteractiveStars";
 
 export default function HomeClient() {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [isBlack, setIsBlack] = useState(false);
+
+  useEffect(() => {
+    const checkSessionAndRedirect = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase
+          .from("users")
+          .select("role")
+          .eq("id", user.id)
+          .single();
+        if (profile) {
+          const dest = (profile.role === "superadmin" || user.email === "hassankhattak144@gmail.com")
+            ? "/dashboard/superadmin"
+            : (profile.role === "hr" ? "/dashboard/hr" : "/dashboard/seeker");
+          router.replace(dest);
+        }
+      }
+    };
+    checkSessionAndRedirect();
+  }, [router]);
   const mouseX = useMotionValue(-500);
   const mouseY = useMotionValue(-500);
 
@@ -204,7 +227,7 @@ export default function HomeClient() {
           >
             <motion.div whileHover={buttonHover} whileTap={buttonTap}>
               <Link
-                href="/signup"
+                href="/login"
                 className="group relative flex items-center gap-3 rounded-xl bg-gradient-to-r from-blue-600 via-violet-600 via-zinc-500 to-sky-500 px-9 py-4.5 text-xs font-bold uppercase tracking-widest text-white transition-all shadow-[0_0_20px_rgba(99,102,241,0.25)] hover:shadow-[0_0_35px_rgba(147,51,234,0.45)] dark:from-blue-400 dark:via-violet-400 dark:via-zinc-200 dark:to-sky-350 dark:text-zinc-950"
               >
                 Get Started
@@ -246,7 +269,7 @@ export default function HomeClient() {
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16 items-center">
           <div className="space-y-6">
-            <span className="text-xs font-bold uppercase tracking-widest bg-gradient-to-r from-indigo-500 to-purple-650 bg-clip-text text-transparent dark:from-indigo-400 dark:to-purple-400">
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
               About Us
             </span>
             <h2 className={`text-4xl font-extrabold tracking-tight sm:text-5xl bg-gradient-to-r bg-clip-text text-transparent transition-all duration-1000 ${
@@ -342,7 +365,7 @@ export default function HomeClient() {
               initial: { opacity: 0, y: 15 },
               whileInView: { opacity: 1, y: 0, transition: { duration: 0.5 } }
             }}
-            className="text-xs font-bold uppercase tracking-widest bg-gradient-to-r from-blue-400 to-sky-400 bg-clip-text text-transparent"
+            className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400"
           >
             Our Vision
           </motion.span>
@@ -414,7 +437,7 @@ export default function HomeClient() {
         />
         <div className="sticky top-0 h-screen flex flex-col justify-center overflow-hidden z-10">
           <div className="max-w-7xl mx-auto px-6 text-center mb-16">
-            <span className="text-xs font-bold uppercase tracking-widest text-indigo-400">Highlights</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Highlights</span>
             <h2 className="mt-4 text-4xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-violet-400 via-zinc-200 to-sky-350 bg-clip-text text-transparent sm:text-5xl">
               Recruiting Features
             </h2>

@@ -247,7 +247,7 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
         }
       }
 
-      router.push("/dashboard/seeker");
+      router.push(`/dashboard/seeker?justApplied=true&status=${applyJson.eligibility_status}&score=${applyJson.match_score || ""}`);
     } catch (err: any) {
       console.error(err);
       alert("An unexpected error occurred during submission.");

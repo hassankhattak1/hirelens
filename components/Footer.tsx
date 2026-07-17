@@ -14,8 +14,9 @@ export default function Footer() {
                 <Image 
                   src="/logo.png" 
                   alt="HireLens Logo" 
-                  width={34}
+                  width={124}
                   height={34}
+                  quality={100}
                   className="h-8.5 w-auto object-contain transition-all duration-500" 
                 />
               </div>

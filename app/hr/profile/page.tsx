@@ -24,6 +24,7 @@ export default function HrProfilePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
 
   const {
     register,
@@ -65,6 +66,7 @@ export default function HrProfilePage() {
           .maybeSingle();
 
         if (hrProfile) {
+          setProfileId(hrProfile.id);
           setValue("companyName", hrProfile.company_name || "");
           setValue("companyWebsite", hrProfile.company_website || "");
         }
@@ -105,6 +107,7 @@ export default function HrProfilePage() {
       const { error: hrError } = await supabase
         .from("hr_profiles")
         .upsert({
+          id: profileId || undefined,
           user_id: userId,
           company_name: data.companyName,
           company_website: data.companyWebsite || null,

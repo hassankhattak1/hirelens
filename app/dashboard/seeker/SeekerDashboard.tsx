@@ -3,9 +3,20 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import { Calendar, Briefcase, FileText, CheckCircle, Clock, AlertCircle, XCircle, LogOut, X, Loader2, MessageSquare } from "lucide-react";
+import { Calendar, Briefcase, FileText, CheckCircle, Clock, AlertCircle, XCircle, LogOut, X, Loader2, MessageSquare, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ChatDrawer from "@/components/ChatDrawer";
+
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from "recharts";
 
 interface Application {
   id: string;
@@ -16,33 +27,98 @@ interface Application {
   status: string;
   appliedAt: string;
   matchScore?: number;
+  aiScore?: number | null;
 }
 
-function MatchScoreBarChart({ data }: { data: { name: string; score: number }[] }) {
-  const maxScore = 100;
+function MatchScoreTelemetryChart({ data }: { data: { name: string; matchScore: number; aiScore: number }[] }) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <div className="bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800 p-6 rounded-2xl shadow-xs">
-      <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4">Application Match Scores</h3>
-      <div className="flex items-end justify-between h-[160px] gap-2 pt-6">
-        {data.slice(0, 5).map((item, idx) => {
-          const heightPercent = Math.min(100, Math.max(8, (item.score / maxScore) * 100));
-          return (
-            <div key={idx} className="flex-1 flex flex-col items-center gap-2 group relative">
-              <div className="absolute -top-8 bg-zinc-900 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-25 dark:bg-white dark:text-zinc-950 font-bold">
-                Score: {item.score}%
-              </div>
-              <div className="w-full bg-zinc-100 dark:bg-zinc-800 rounded-lg flex items-end h-[120px] overflow-hidden">
-                <div 
-                  style={{ height: `${heightPercent}%` }}
-                  className="w-full bg-gradient-to-t from-blue-600 via-violet-600 to-indigo-500 rounded-b-lg rounded-t-sm transition-all duration-1000 origin-bottom"
-                />
-              </div>
-              <span className="text-[10px] font-medium text-zinc-500 truncate w-full text-center" title={item.name}>
-                {item.name}
-              </span>
-            </div>
-          );
-        })}
+      <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4">Application Performance Telemetry</h3>
+      <div className="w-full" style={{ height: isMobile ? 200 : 280 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={data}
+            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient id="colorMatch" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25}/>
+                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.01}/>
+              </linearGradient>
+              <linearGradient id="colorAi" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25}/>
+                <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.01}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid 
+              strokeDasharray="3 3" 
+              stroke="rgba(63, 63, 70, 0.15)" 
+              className="dark:stroke-zinc-800/80" 
+            />
+            <XAxis 
+              dataKey="name" 
+              tick={{ fill: "#71717a", fontSize: 10, fontFamily: "sans-serif" }} 
+              tickLine={false} 
+              axisLine={false}
+              tickFormatter={(val: string) => isMobile && val.length > 10 ? `${val.substring(0, 8)}...` : val}
+            />
+            <YAxis 
+              domain={[0, 100]} 
+              tick={{ fill: "#71717a", fontSize: 10, fontFamily: "sans-serif" }} 
+              tickLine={false} 
+              axisLine={false}
+            />
+            <Tooltip 
+              contentStyle={{
+                backgroundColor: "rgba(24, 24, 27, 0.95)",
+                borderColor: "#3f3f46",
+                borderRadius: "12px",
+                color: "#fff",
+                fontSize: "12px",
+                fontFamily: "sans-serif",
+                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.3)"
+              }}
+              cursor={{ stroke: "rgba(99, 102, 241, 0.2)", strokeWidth: 1 }}
+            />
+            <Legend 
+              verticalAlign="top" 
+              height={36} 
+              iconType="circle" 
+              iconSize={6}
+              wrapperStyle={{ fontSize: "11px", fontFamily: "sans-serif", color: "#71717a" }}
+            />
+            <Area 
+              type="monotone" 
+              dataKey="matchScore" 
+              name="Match Score %" 
+              stroke="#3b82f6" 
+              strokeWidth={2}
+              fillOpacity={1} 
+              fill="url(#colorMatch)" 
+              dot={{ r: 3, strokeWidth: 1, fill: "#3b82f6" }}
+              activeDot={{ r: 5 }}
+            />
+            <Area 
+              type="monotone" 
+              dataKey="aiScore" 
+              name="AI Fit Score %" 
+              stroke="#8b5cf6" 
+              strokeWidth={2}
+              fillOpacity={1} 
+              fill="url(#colorAi)" 
+              dot={{ r: 3, strokeWidth: 1, fill: "#8b5cf6" }}
+              activeDot={{ r: 5 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );
@@ -156,6 +232,27 @@ export default function SeekerDashboard() {
   const [rejectionDetails, setRejectionDetails] = useState<{ reason: string; recommendations: string[] } | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
+  // Application feedback modal states
+  const [showAppliedModal, setShowAppliedModal] = useState(false);
+  const [appliedStatus, setAppliedStatus] = useState<string | null>(null);
+  const [appliedScore, setAppliedScore] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const justApplied = params.get("justApplied");
+      const status = params.get("status");
+      const score = params.get("score");
+      if (justApplied && status) {
+        setAppliedStatus(status);
+        setAppliedScore(score);
+        setShowAppliedModal(true);
+        // Clean URL parameters
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+  }, []);
+
   // Chat Drawer State
   const [activeChatAppId, setActiveChatAppId] = useState<string | null>(null);
   const [activeChatRecruiterName, setActiveChatRecruiterName] = useState("");
@@ -251,6 +348,7 @@ export default function SeekerDashboard() {
             eligibility_status,
             applied_at,
             match_score,
+            ai_score,
             jobs (
               title,
               auto_generated_filters,
@@ -278,6 +376,7 @@ export default function SeekerDashboard() {
             status: app.eligibility_status || "pending",
             appliedAt: app.applied_at ? app.applied_at.split("T")[0] : "",
             matchScore: app.match_score || 0,
+            aiScore: app.ai_score || 0,
           }));
           setApplications(mappedApps);
         }
@@ -385,15 +484,12 @@ export default function SeekerDashboard() {
             <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
               Welcome back, {user?.name}
             </h1>
-            <p className="mt-1 text-sm text-zinc-550 dark:text-zinc-400">
-              {user?.email} • Candidate Profile
-            </p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap md:ml-4 md:mt-0 gap-3 items-center">
           <Link
             href="/jobs"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-violet-600 via-zinc-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition-all shadow-[0_0_20px_rgba(99,102,241,0.25)] hover:shadow-[0_0_35px_rgba(147,51,234,0.45)] dark:from-blue-400 dark:via-violet-400 dark:via-zinc-200 dark:to-sky-350 dark:text-zinc-950 hover:scale-[1.02] active:scale-[0.98]"
           >
             <Briefcase className="h-4.5 w-4.5" />
             Browse Jobs
@@ -412,7 +508,7 @@ export default function SeekerDashboard() {
 
       {applications.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          <MatchScoreBarChart data={applications.map(a => ({ name: a.jobTitle, score: a.matchScore || 0 }))} />
+          <MatchScoreTelemetryChart data={applications.map(a => ({ name: a.jobTitle, matchScore: a.matchScore || 0, aiScore: a.aiScore || 0 }))} />
           <StatusDonutChart data={{
             eligible: applications.filter(a => a.status.toLowerCase() === "eligible").length,
             rejected: applications.filter(a => a.status.toLowerCase() === "rejected_initial" || a.status.toLowerCase() === "rejected").length,
@@ -435,7 +531,7 @@ export default function SeekerDashboard() {
               <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }} className="inline-block">
                 <Link
                   href="/jobs"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-violet-600 via-zinc-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition-all shadow-[0_0_20px_rgba(99,102,241,0.25)] hover:shadow-[0_0_35px_rgba(147,51,234,0.45)] dark:from-blue-400 dark:via-violet-400 dark:via-zinc-200 dark:to-sky-350 dark:text-zinc-950 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   Browse Jobs
                 </Link>
@@ -586,6 +682,71 @@ export default function SeekerDashboard() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Application Compatibility Result Pop-up Alert */}
+      <AnimatePresence>
+        {showAppliedModal && (
+          <div className="fixed inset-0 bg-zinc-950/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 30 }}
+              transition={{ type: "spring", damping: 20, stiffness: 300 }}
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl p-6 text-center space-y-6"
+            >
+              {appliedStatus === "eligible" ? (
+                <>
+                  <div className="mx-auto h-16 w-16 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-500 shadow-md">
+                    <CheckCircle className="h-10 w-10 animate-bounce" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                      Application Screened In! 🎉
+                    </h3>
+                    <p className="text-sm text-zinc-550 dark:text-zinc-400 leading-relaxed">
+                      Congratulations! Your profile matches the minimum criteria for this position. The AI calculated a match compatibility score of <span className="font-bold text-emerald-500">{appliedScore}%</span>.
+                    </p>
+                    <div className="pt-2">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 border border-emerald-150">
+                        ⚡ Status: Eligible (Pending Recruiter Review)
+                      </span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mx-auto h-16 w-16 rounded-full bg-red-100 dark:bg-red-950/40 flex items-center justify-center text-red-500 shadow-md">
+                    <XCircle className="h-10 w-10 animate-pulse" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                      Application Screened Out
+                    </h3>
+                    <p className="text-sm text-zinc-550 dark:text-zinc-400 leading-relaxed">
+                      Your compatibility score was calculated at <span className="font-bold text-red-500">{appliedScore || "0"}%</span>, which did not meet the recruiter's threshold.
+                    </p>
+                    <div className="pt-2">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-red-700 dark:bg-red-950/20 dark:text-red-400 border border-red-150">
+                        ✗ Status: Screened Out
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="pt-4">
+                <button
+                  onClick={() => setShowAppliedModal(false)}
+                  className="w-full py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-200 dark:hover:bg-white dark:text-zinc-900 text-white text-sm font-bold transition-all shadow-md cursor-pointer"
+                >
+                  Return to Dashboard
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       <ChatDrawer
         applicationId={activeChatAppId}
         isOpen={activeChatAppId !== null}

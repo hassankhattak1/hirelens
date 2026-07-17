@@ -26,9 +26,20 @@ import {
   Loader2,
   LogOut,
   X,
-  MessageSquare
+  MessageSquare,
+  Settings
 } from "lucide-react";
 import ChatDrawer from "@/components/ChatDrawer";
+import {
+  BarChart,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from "recharts";
 
 interface Job {
   id: string;
@@ -69,6 +80,7 @@ interface Applicant {
   fullName: string;
   email: string;
   phone: string;
+  avatarUrl?: string | null;
 }
 
 function SummaryMetricsChart({ 
@@ -127,30 +139,85 @@ function SummaryMetricsChart({
 }
 
 function CandidateScoresBarChart({ data }: { data: { name: string; score: number }[] }) {
-  const maxScore = 100;
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Compute distribution ranges
+  const distribution = [
+    { range: "0-20%", count: 0, color: "#ef4444" },
+    { range: "21-40%", count: 0, color: "#f97316" },
+    { range: "41-60%", count: 0, color: "#eab308" },
+    { range: "61-80%", count: 0, color: "#3b82f6" },
+    { range: "81-100%", count: 0, color: "#10b981" }
+  ];
+
+  data.forEach(item => {
+    const score = item.score;
+    if (score <= 20) distribution[0].count++;
+    else if (score <= 40) distribution[1].count++;
+    else if (score <= 60) distribution[2].count++;
+    else if (score <= 80) distribution[3].count++;
+    else distribution[4].count++;
+  });
+
+  const maxCount = Math.max(...distribution.map(d => d.count), 5);
+
   return (
     <div className="bg-white dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800 p-6 rounded-2xl shadow-xs mb-6">
-      <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 font-bold">Candidate Match Scores</h3>
-      <div className="flex items-end justify-between h-[130px] gap-2 pt-4">
-        {data.slice(0, 6).map((item, idx) => {
-          const heightPercent = Math.min(100, Math.max(8, (item.score / maxScore) * 100));
-          return (
-            <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group relative">
-              <div className="absolute -top-8 bg-zinc-900 text-white text-[10px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-25 dark:bg-white dark:text-zinc-950 font-bold">
-                Score: {item.score}%
-              </div>
-              <div className="w-full bg-zinc-100 dark:bg-zinc-800 rounded-md flex items-end h-[90px] overflow-hidden">
-                <div 
-                  style={{ height: `${heightPercent}%` }}
-                  className="w-full bg-gradient-to-t from-violet-600 via-indigo-650 to-indigo-500 rounded-b-md rounded-t-xs transition-all duration-1000 origin-bottom"
-                />
-              </div>
-              <span className="text-[9px] font-semibold text-zinc-550 truncate w-full text-center" title={item.name}>
-                {item.name}
-              </span>
-            </div>
-          );
-        })}
+      <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-4 font-bold">Candidate Score Distribution</h3>
+      <div className="w-full" style={{ height: isMobile ? 180 : 220 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={distribution}
+            margin={{ top: 10, right: 10, left: -25, bottom: 0 }}
+          >
+            <CartesianGrid 
+              strokeDasharray="3 3" 
+              stroke="rgba(63, 63, 70, 0.15)" 
+              className="dark:stroke-zinc-800/80" 
+            />
+            <XAxis 
+              dataKey="range" 
+              tick={{ fill: "#71717a", fontSize: 10, fontFamily: "sans-serif" }} 
+              tickLine={false} 
+              axisLine={false}
+            />
+            <YAxis 
+              domain={[0, maxCount]} 
+              allowDecimals={false}
+              tick={{ fill: "#71717a", fontSize: 10, fontFamily: "sans-serif" }} 
+              tickLine={false} 
+              axisLine={false}
+            />
+            <Tooltip 
+              contentStyle={{
+                backgroundColor: "rgba(24, 24, 27, 0.95)",
+                borderColor: "#3f3f46",
+                borderRadius: "12px",
+                color: "#fff",
+                fontSize: "12px",
+                fontFamily: "sans-serif",
+                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.3)"
+              }}
+              cursor={{ fill: "rgba(99, 102, 241, 0.05)" }}
+            />
+            <Bar 
+              dataKey="count" 
+              name="Candidates" 
+              radius={[6, 6, 0, 0]}
+              maxBarSize={50}
+            >
+              {distribution.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.8} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );
@@ -314,7 +381,8 @@ export default function HRDashboard() {
               experience_years,
               education,
               skills,
-              location
+              location,
+              profile_picture_url
             )
           )
         `)
@@ -347,6 +415,7 @@ export default function HRDashboard() {
             fullName: seekerUser?.full_name || "Applicant Profile",
             email: seekerUser?.email || "N/A",
             phone: seekerUser?.phone || "N/A",
+            avatarUrl: seekerProfile?.profile_picture_url || null,
           };
         });
         setApplicants(mappedApplicants);
@@ -534,24 +603,14 @@ export default function HRDashboard() {
           </div>
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
-              Recruiting Hub
+              Welcome back, {user?.name}
             </h1>
-            <p className="mt-1 text-sm text-zinc-550 dark:text-zinc-400">
-              Welcome back, {user?.name} ({user?.email}) • HR Manager
-            </p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap md:ml-4 md:mt-0 gap-3 items-center">
-          <button
-            onClick={() => fetchDashboardData()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Refresh
-          </button>
           <Link
             href="/jobs/post"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 transition-all hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-violet-600 via-zinc-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition-all shadow-[0_0_20px_rgba(99,102,241,0.25)] hover:shadow-[0_0_35px_rgba(147,51,234,0.45)] dark:from-blue-400 dark:via-violet-400 dark:via-zinc-200 dark:to-sky-350 dark:text-zinc-950 hover:scale-[1.02] active:scale-[0.98]"
           >
             <PlusCircle className="h-4.5 w-4.5" />
             Post Job
@@ -643,7 +702,7 @@ export default function HRDashboard() {
               <div className="mt-6">
                 <Link
                   href="/jobs/post"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-violet-600 via-zinc-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition-all shadow-[0_0_20px_rgba(99,102,241,0.25)] hover:shadow-[0_0_35px_rgba(147,51,234,0.45)] dark:from-blue-400 dark:via-violet-400 dark:via-zinc-200 dark:to-sky-350 dark:text-zinc-950 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   Post Your First Job
                 </Link>
@@ -802,9 +861,21 @@ export default function HRDashboard() {
                     className="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 hover:shadow-md transition-shadow"
                   >
                     <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h4 className="font-bold text-zinc-900 dark:text-white">{app.fullName}</h4>
+                      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                        {app.avatarUrl ? (
+                          <img
+                            src={app.avatarUrl}
+                            alt={app.fullName}
+                            className="h-10 w-10 rounded-full object-cover border border-indigo-500/20 shrink-0 mt-0.5"
+                          />
+                        ) : (
+                          <div className="h-10 w-10 rounded-full border border-zinc-200 dark:border-zinc-800 bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center text-xs font-bold text-indigo-650 dark:text-indigo-400 shrink-0 mt-0.5">
+                            {app.fullName.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2) || "U"}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h4 className="font-bold text-zinc-900 dark:text-white">{app.fullName}</h4>
                           <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 ring-1 ring-inset ring-indigo-700/20">
                             {app.ai_score !== null && app.ai_score !== undefined ? `${app.ai_score}% Match` : `${app.match_score}% Match`}
                           </span>
@@ -816,6 +887,7 @@ export default function HRDashboard() {
                           <span>{app.parsed_data.education}</span>
                         </div>
                       </div>
+                    </div>
 
                       {/* Scores & Status */}
                       <div className="sm:text-right flex flex-col items-start sm:items-end flex-shrink-0">

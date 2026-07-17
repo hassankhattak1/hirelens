@@ -525,9 +525,19 @@ export default function SuperadminDashboard() {
       if (error) {
         setProfileErrorMsg(error.message);
       } else {
-        setProfileSuccessMsg("Password updated successfully.");
-        setProfilePassword("");
-        setConfirmPassword("");
+        // Save to users table
+        const { error: dbErr } = await supabase
+          .from("users")
+          .update({ saved_password: profilePassword })
+          .eq("id", currentUser?.id);
+
+        if (dbErr) {
+          setProfileErrorMsg(dbErr.message);
+        } else {
+          setProfileSuccessMsg("Password updated successfully.");
+          setProfilePassword("");
+          setConfirmPassword("");
+        }
       }
     } catch (err: any) {
       setProfileErrorMsg(err?.message || "Failed to update password.");
@@ -663,23 +673,12 @@ export default function SuperadminDashboard() {
             {adminProfile?.name ? adminProfile.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase() : "SA"}
           </div>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl flex items-center gap-2">
-              <Settings className="h-8 w-8 text-indigo-650 animate-spin-slow" />
-              Superadmin Control Center
+            <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+              Welcome back, {adminProfile?.name}
             </h1>
-            <p className="mt-1 text-sm text-zinc-550 dark:text-zinc-400">
-              Welcome back, {adminProfile?.name} ({adminProfile?.email}) • System Administrator
-            </p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap md:ml-4 md:mt-0 gap-3 items-center">
-          <button
-            onClick={() => refreshData()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Refresh Telemetry
-          </button>
           <button
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-650 shadow-xs hover:bg-red-50 dark:border-red-950/40 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-950/20 transition-all cursor-pointer"
@@ -1127,7 +1126,7 @@ export default function SuperadminDashboard() {
               <select
                 value={jobModFilter}
                 onChange={(e) => setJobModFilter(e.target.value)}
-                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
               >
                 <option value="all">All Moderation Status</option>
                 <option value="pending">Pending Moderation</option>
@@ -1406,7 +1405,7 @@ export default function SuperadminDashboard() {
               placeholder="e.g. Offensive language, contains scam details, violates age discrimination policies..."
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              className="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white mb-4"
+              className="w-full rounded-lg border border-zinc-200 px-3.5 py-2 text-sm bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white mb-4"
             />
 
             <div className="flex justify-end gap-3">
@@ -1468,7 +1467,7 @@ export default function SuperadminDashboard() {
                     required
                     value={addUserForm.email}
                     onChange={(e) => setAddUserForm({ ...addUserForm, email: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                    className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                   />
                 </div>
                 <div>
@@ -1532,7 +1531,7 @@ export default function SuperadminDashboard() {
                         min="0"
                         value={addUserForm.experienceYears}
                         onChange={(e) => setAddUserForm({ ...addUserForm, experienceYears: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                       />
                     </div>
                     <div>
@@ -1556,7 +1555,7 @@ export default function SuperadminDashboard() {
                         type="text"
                         value={addUserForm.location}
                         onChange={(e) => setAddUserForm({ ...addUserForm, location: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                       />
                     </div>
                     <div>
@@ -1661,7 +1660,7 @@ export default function SuperadminDashboard() {
                         min="0"
                         value={editUserForm.experienceYears}
                         onChange={(e) => setEditUserForm({ ...editUserForm, experienceYears: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-950 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-950 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                       />
                     </div>
                     <div>
@@ -1685,7 +1684,7 @@ export default function SuperadminDashboard() {
                         type="text"
                         value={editUserForm.location}
                         onChange={(e) => setEditUserForm({ ...editUserForm, location: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-955 dark:text-white"
+                        className="w-full rounded-lg border border-zinc-200 px-3 py-1.5 text-xs bg-white text-zinc-900 focus:border-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                       />
                     </div>
                     <div>
