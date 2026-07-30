@@ -354,6 +354,57 @@ export default function HRDashboard() {
     fetchDashboardData();
   }, []);
 
+  // Lock body scroll when Candidate Fit Report modal is open
+  useEffect(() => {
+    if (selectedApplicant && parsedAiReport) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedApplicant, parsedAiReport]);
+
+  // Handle Resume Download using Supabase Storage createSignedUrl
+  const handleDownloadResume = async (resumeUrl: string, fullName?: string) => {
+    if (!resumeUrl) {
+      alert("No resume uploaded for this candidate.");
+      return;
+    }
+    try {
+      let storagePath = resumeUrl;
+      if (storagePath.includes("/resumes/")) {
+        storagePath = storagePath.split("/resumes/")[1];
+      }
+      storagePath = decodeURIComponent(storagePath.split("?")[0]);
+
+      const { data, error } = await supabase.storage
+        .from("resumes")
+        .createSignedUrl(storagePath, 3600, { download: true });
+
+      if (error || !data?.signedUrl) {
+        window.open(`/api/resumes/download?path=${encodeURIComponent(resumeUrl)}`, "_blank");
+        return;
+      }
+
+      const response = await fetch(data.signedUrl);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const ext = storagePath.split(".").pop() || "pdf";
+      a.download = fullName ? `Resume_${fullName.replace(/\s+/g, "_")}.${ext}` : "resume.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Resume download error:", err);
+      window.open(`/api/resumes/download?path=${encodeURIComponent(resumeUrl)}`, "_blank");
+    }
+  };
+
   // Fetch applicants for a specific job
   const handleViewApplicants = async (job: Job) => {
     setViewingApplicantsJob(job);
@@ -402,10 +453,10 @@ export default function HRDashboard() {
             resume_url: app.resume_url,
             parsed_data: {
               years_experience: seekerProfile?.experience_years !== undefined && seekerProfile?.experience_years !== null ? Number(seekerProfile.experience_years) : (app.parsed_data?.years_experience || 0),
-              education: app.parsed_data?.education || seekerProfile?.education || "High School",
-              skills: app.parsed_data?.skills || seekerProfile?.skills || [],
+              education: seekerProfile?.education || app.parsed_data?.education || "Not specified",
+              skills: (Array.isArray(seekerProfile?.skills) && seekerProfile.skills.length > 0) ? seekerProfile.skills : (app.parsed_data?.skills || []),
               age: app.parsed_data?.age || seekerProfile?.age,
-              location: app.parsed_data?.location || seekerProfile?.location || "Remote",
+              location: seekerProfile?.location || app.parsed_data?.location || "Remote",
             },
             eligibility_status: app.eligibility_status,
             match_score: app.match_score,
@@ -917,14 +968,12 @@ export default function HRDashboard() {
                     {/* Footer options */}
                     <div className="flex items-center justify-between gap-4 mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-850">
                       <div className="flex items-center gap-3">
-                        <a
-                          href={app.resume_url.startsWith("http") ? app.resume_url : `/api/resumes/download?path=${encodeURIComponent(app.resume_url)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs font-semibold text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300"
+                        <button
+                          onClick={() => handleDownloadResume(app.resume_url, app.fullName)}
+                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer"
                         >
                           Download Resume
-                        </a>
+                        </button>
                         <button
                           onClick={() => handleOpenChat(app)}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer transition-all"
@@ -1056,26 +1105,17 @@ export default function HRDashboard() {
       {selectedApplicant && parsedAiReport && (
         <div 
           onClick={() => setSelectedApplicant(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto no-print modal-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/60 backdrop-blur-xs no-print modal-overlay overflow-hidden"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="relative print-area w-full max-w-4xl bg-white dark:bg-zinc-900 rounded-2xl p-6 md:p-8 shadow-2xl border border-zinc-200 dark:border-zinc-800 my-8"
+            className="relative print-area w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden my-auto"
           >
-            {/* Absolute close button */}
-            <button
-              onClick={() => setSelectedApplicant(null)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 no-print"
-              title="Close modal"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            
-            {/* Modal Header Actions */}
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-150 dark:border-zinc-800 mb-6 no-print">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 md:px-8 md:pt-6 pb-4 border-b border-zinc-150 dark:border-zinc-800 bg-white dark:bg-zinc-900 shrink-0 no-print">
               <button
                 onClick={() => setSelectedApplicant(null)}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-550 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-550 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Applicants
@@ -1084,24 +1124,25 @@ export default function HRDashboard() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 shadow-xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 shadow-xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-750 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   Print / Save PDF
                 </button>
                 <button
                   onClick={() => setSelectedApplicant(null)}
-                  className="rounded-lg bg-zinc-100 hover:bg-zinc-200 px-3.5 py-2 text-xs font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                  className="p-2 rounded-lg text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                  title="Close modal"
                 >
-                  Close
+                  <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
 
-            {/* PRINT AREA CONTAINER */}
-            <div className="print-container">
+            {/* Scrollable Container */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 print-container">
               {/* Header Title */}
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
                 <div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-650 dark:text-indigo-400 uppercase tracking-wider">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -1123,13 +1164,31 @@ export default function HRDashboard() {
               </div>
 
               {/* Candidate Metadata Summary */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-zinc-50 dark:bg-zinc-950/40 rounded-xl p-5 border border-zinc-150 dark:border-zinc-850 mb-8">
-                <div>
-                  <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Candidate Details</h4>
-                  <p className="text-lg font-bold text-zinc-900 dark:text-white">{selectedApplicant.fullName}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">Email: {selectedApplicant.email}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">Phone: {selectedApplicant.phone}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">Location: {selectedApplicant.parsed_data.location}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-zinc-50 dark:bg-zinc-950/40 rounded-xl p-5 border border-zinc-150 dark:border-zinc-850">
+                <div className="flex items-start gap-4">
+                  {selectedApplicant.avatarUrl ? (
+                    <img
+                      src={selectedApplicant.avatarUrl}
+                      alt={selectedApplicant.fullName}
+                      className="h-16 w-16 md:h-20 md:w-20 rounded-full object-cover border-2 border-indigo-500 shadow-md shrink-0"
+                    />
+                  ) : (
+                    <div className="h-16 w-16 md:h-20 md:w-20 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-black text-xl md:text-2xl flex items-center justify-center border-2 border-indigo-500 shadow-md shrink-0">
+                      {selectedApplicant.fullName
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .toUpperCase()
+                        .slice(0, 2) || "U"}
+                    </div>
+                  )}
+                  <div>
+                    <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">Candidate Details</h4>
+                    <p className="text-lg font-bold text-zinc-900 dark:text-white">{selectedApplicant.fullName}</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">Email: {selectedApplicant.email}</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400">Phone: {selectedApplicant.phone}</p>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400">Location: {selectedApplicant.parsed_data.location}</p>
+                  </div>
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Credentials Profile</h4>
@@ -1140,12 +1199,12 @@ export default function HRDashboard() {
                     <span className="font-bold text-zinc-900 dark:text-white">Education:</span> {selectedApplicant.parsed_data.education}
                   </p>
                   <div className="mt-2">
-                    <span className="font-bold text-sm text-zinc-900 dark:text-white">Skills:</span>
+                    <span className="font-bold text-sm text-zinc-900 dark:text-white">Candidate Profile Skills:</span>
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {selectedApplicant.parsed_data.skills.map((skill, index) => (
                         <span
                           key={index}
-                          className="inline-flex items-center rounded-md bg-zinc-150/60 px-2 py-0.5 text-xs text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300"
+                          className="inline-flex items-center rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 px-2 py-0.5 text-xs font-semibold border border-indigo-100 dark:border-indigo-900/40"
                         >
                           {skill}
                         </span>

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
-import { X, Send, Loader2, MessageSquare } from "lucide-react";
+import { X, Send, Loader2, MessageSquare, Smile } from "lucide-react";
 
 interface Message {
   sender: "hr" | "seeker";
@@ -19,6 +19,13 @@ interface ChatDrawerProps {
   subtitle: string; // Candidate Name or Recruiter Name
 }
 
+const EMOJI_LIST = [
+  "👍", "❤️", "😊", "😂", "🎉", "🔥", 
+  "🙌", "👏", "💼", "🚀", "💡", "✅", 
+  "✨", "👋", "🙏", "💯", "⭐", "🤝", 
+  "🎯", "😃", "🤔", "😎", "💬", "📞"
+];
+
 export default function ChatDrawer({
   applicationId,
   isOpen,
@@ -31,7 +38,12 @@ export default function ChatDrawer({
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [isOtherTyping, setIsOtherTyping] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const realtimeChannelRef = useRef<any>(null);
 
   // 1. Fetch chat history from Database
   const fetchChatHistory = async (showLoading = false) => {
@@ -59,23 +71,73 @@ export default function ChatDrawer({
     }
   };
 
-  // 2. Poll for new messages when open to make it real-time
+  // 2. Setup Realtime Typing Broadcast & Chat Polling
   useEffect(() => {
     if (!isOpen || !applicationId) return;
 
     fetchChatHistory(true);
 
+    // Subscribe to typing broadcast on Realtime channel
+    const channel = supabase.channel(`chat_presence_${applicationId}`);
+    realtimeChannelRef.current = channel;
+
+    channel
+      .on("broadcast", { event: "typing" }, (payload) => {
+        if (payload?.payload?.sender !== currentUserRole) {
+          setIsOtherTyping(Boolean(payload?.payload?.isTyping));
+        }
+      })
+      .subscribe();
+
     const interval = setInterval(() => {
       fetchChatHistory(false);
     }, 4000);
 
-    return () => clearInterval(interval);
-  }, [applicationId, isOpen]);
+    return () => {
+      clearInterval(interval);
+      if (realtimeChannelRef.current) {
+        supabase.removeChannel(realtimeChannelRef.current);
+      }
+    };
+  }, [applicationId, isOpen, currentUserRole]);
 
-  // 3. Scroll to bottom when message log updates
+  // 3. Scroll to bottom when message log updates or typing state changes
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isOtherTyping]);
+
+  // Handle typing broadcast emission
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setNewMessage(e.target.value);
+
+    if (realtimeChannelRef.current) {
+      realtimeChannelRef.current.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { sender: currentUserRole, isTyping: true },
+      });
+    }
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+
+    typingTimeoutRef.current = setTimeout(() => {
+      if (realtimeChannelRef.current) {
+        realtimeChannelRef.current.send({
+          type: "broadcast",
+          event: "typing",
+          payload: { sender: currentUserRole, isTyping: false },
+        });
+      }
+    }, 2000);
+  };
+
+  // Insert Emoji into Message input
+  const handleSelectEmoji = (emoji: string) => {
+    setNewMessage((prev) => prev + emoji);
+    setShowEmojiPicker(false);
+  };
 
   // 4. Send Message
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -84,7 +146,18 @@ export default function ChatDrawer({
 
     const messageText = newMessage.trim();
     setNewMessage("");
+    setShowEmojiPicker(false);
     setSending(true);
+
+    // Stop typing broadcast
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    if (realtimeChannelRef.current) {
+      realtimeChannelRef.current.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { sender: currentUserRole, isTyping: false },
+      });
+    }
 
     // Optimistically update local UI state
     const optimisticMsg: Message = {
@@ -95,7 +168,6 @@ export default function ChatDrawer({
     setMessages((prev) => [...prev, optimisticMsg]);
 
     try {
-      // Fetch latest parsed_data to avoid race condition and merge chat_history
       const { data, error: fetchErr } = await supabase
         .from("applications")
         .select("parsed_data")
@@ -108,7 +180,7 @@ export default function ChatDrawer({
       const currentHistory = parsed.chat_history || [];
       const updatedHistory = [...currentHistory, optimisticMsg];
 
-      // Update the DB
+      // Update DB
       const { error: updateErr } = await supabase
         .from("applications")
         .update({
@@ -208,25 +280,66 @@ export default function ChatDrawer({
               );
             })
           )}
+
+          {/* Typing Indicator Animation */}
+          {isOtherTyping && (
+            <div className="flex justify-start">
+              <div className="bg-white border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-2xl rounded-bl-xs px-3.5 py-2 flex items-center gap-1.5 shadow-xs">
+                <span className="text-xs font-semibold text-zinc-400 mr-1">typing</span>
+                <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:0ms]"></span>
+                <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:150ms]"></span>
+                <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:300ms]"></span>
+              </div>
+            </div>
+          )}
+
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Emoji Picker Popover */}
+        {showEmojiPicker && (
+          <div className="p-3 bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-6 gap-2 shadow-lg animate-in fade-in duration-150">
+            {EMOJI_LIST.map((emoji, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleSelectEmoji(emoji)}
+                className="text-lg p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center justify-center cursor-pointer"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Input Bar */}
         <form
           onSubmit={handleSendMessage}
-          className="p-4 border-t border-zinc-150 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2 rounded-bl-2xl"
+          className="p-3.5 border-t border-zinc-150 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center gap-2"
         >
+          <button
+            type="button"
+            onClick={() => setShowEmojiPicker((prev) => !prev)}
+            className={`p-2 rounded-xl text-zinc-400 hover:text-indigo-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer ${
+              showEmojiPicker ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400" : ""
+            }`}
+            title="Add Emoji"
+          >
+            <Smile className="h-5 w-5" />
+          </button>
+
           <input
             type="text"
             value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
+            onChange={handleInputChange}
             placeholder="Type a message..."
-            className="flex-1 rounded-xl border border-zinc-300 bg-white dark:bg-white text-zinc-900 dark:text-zinc-900 py-2.5 px-4 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+            className="flex-1 rounded-xl border border-zinc-300 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white py-2 px-3.5 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
           />
+
           <button
             type="submit"
             disabled={!newMessage.trim() || sending}
-            className="p-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="p-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             {sending ? (
               <Loader2 className="h-4.5 w-4.5 animate-spin" />

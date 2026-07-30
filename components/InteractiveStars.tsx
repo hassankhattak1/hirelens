@@ -17,6 +17,7 @@ interface Star {
   twinkle: boolean;
 }
 
+
 export default function InteractiveStars({ active }: InteractiveStarsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouseRef = useRef({ x: -1000, y: -1000 });

@@ -53,7 +53,7 @@ export default function SeekerSettingsPage() {
   const [phone, setPhone] = useState("");
 
   const [location, setLocation] = useState("");
-  const [education, setEducation] = useState("Bachelors");
+  const [education, setEducation] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
@@ -708,20 +708,16 @@ export default function SeekerSettingsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-550 dark:text-zinc-450 mb-1.5">Education</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-550 dark:text-zinc-450 mb-1.5">Education / Degree</label>
                 <div className="relative">
                   <GraduationCap className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
-                  <select
+                  <input
+                    type="text"
                     value={education}
                     onChange={(e) => setEducation(e.target.value)}
+                    placeholder="e.g. Bachelor of Science in Computer Science"
                     className="block w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-zinc-300 bg-white text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
-                  >
-                    <option value="High School">High School</option>
-                    <option value="Associate Degree">Associate Degree</option>
-                    <option value="Bachelors">Bachelors</option>
-                    <option value="Masters">Masters</option>
-                    <option value="PhD">PhD</option>
-                  </select>
+                  />
                 </div>
               </div>
             </div>
@@ -827,31 +823,44 @@ export default function SeekerSettingsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-3">
               <label className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 shadow-xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer">
-                <Upload className="h-4 w-4" />
-                Select PDF
+                <Upload className="h-4 w-4 text-blue-600" />
+                <span className="text-blue-600 underline hover:text-blue-800 font-semibold cursor-pointer">Upload a file</span>
                 <input type="file" accept="application/pdf" className="hidden" onChange={handleResumeChange} />
               </label>
 
               {resumeFile && (
-                <button
-                  onClick={confirmResumeUpload}
-                  disabled={uploadingResume}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-indigo-500 cursor-pointer disabled:opacity-50"
-                >
-                  {uploadingResume ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Saving & Parsing...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Check className="h-4 w-4" />
-                      <span>Upload & Save Resume</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResumeFile(null);
+                      setResumeStatusMsg("");
+                    }}
+                    className="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                    title="Change / clear selected file"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={confirmResumeUpload}
+                    disabled={uploadingResume}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-indigo-500 cursor-pointer disabled:opacity-50"
+                  >
+                    {uploadingResume ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Saving & Parsing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-4 w-4" />
+                        <span>Save Resume</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
             </div>
           </div>

@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
-import { Briefcase, ArrowLeft, Loader2, FileText, AlertCircle } from "lucide-react";
+import { Briefcase, ArrowLeft, Loader2, FileText, AlertCircle, X } from "lucide-react";
 import Link from "next/link";
 import { extractTextFromPdf } from "@/lib/client-pdf-parser";
 
@@ -43,8 +43,12 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<ApplyInputs>();
+
+  const resumeValue = watch("resume");
+  const selectedFile = resumeValue?.[0];
 
   useEffect(() => {
     const checkUserAndJob = async () => {
@@ -442,34 +446,86 @@ export default function ApplyForm({ id, initialJob }: ApplyFormProps) {
           <label htmlFor="resume" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
             Upload Resume (PDF format only)
           </label>
-          <div className="mt-1 flex justify-center rounded-xl border border-dashed border-zinc-350 px-6 py-6 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-            <div className="space-y-1 text-center">
-              <FileText className="mx-auto h-12 w-12 text-zinc-400" />
-              <div className="flex text-sm text-zinc-650 justify-center">
-                <label
-                  htmlFor="resume"
-                  className="relative cursor-pointer rounded-md bg-white font-semibold text-indigo-650 focus-within:outline-hidden hover:text-indigo-550 dark:bg-zinc-900 dark:text-indigo-400"
-                >
-                  <span>Upload a file</span>
-                  <input
-                     id="resume"
-                     type="file"
-                     accept=".pdf"
-                     className="sr-only"
-                     {...register("resume", {
-                       required: "Resume is required",
-                       validate: (fileList) => {
-                         if (!fileList || fileList.length === 0) return "Resume is required";
-                         const file = fileList[0];
-                         const isValidType = file.type === "application/pdf" || file.name.endsWith(".pdf");
-                         return isValidType || "Only PDF files are allowed";
-                       },
-                     })}
-                  />
-                </label>
+
+          <div className="mt-1.5 rounded-xl border border-dashed border-zinc-350 px-6 py-6 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors">
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-4 space-y-3">
+                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  {statusMsg || "Processing resume file..."}
+                </p>
+                {uploadProgress !== null && (
+                  <div className="w-48 bg-zinc-200 dark:bg-zinc-800 rounded-full h-1.5 overflow-hidden mt-1">
+                    <div
+                      className="bg-blue-600 h-1.5 transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                )}
               </div>
-              <p className="text-xs text-zinc-500">PDF up to 10MB</p>
-            </div>
+            ) : selectedFile ? (
+              <div className="flex items-center justify-between p-3 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-xl">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2 bg-blue-100 dark:bg-blue-900/50 rounded-lg text-blue-600 dark:text-blue-400 shrink-0">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-zinc-900 dark:text-white truncate">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-xs text-zinc-500">
+                      {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready for submission
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="resume"
+                    className="text-xs font-semibold text-blue-600 underline hover:text-blue-800 cursor-pointer"
+                  >
+                    Change file
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setValue("resume", undefined as any, { shouldValidate: true })}
+                    className="p-1 rounded-md text-zinc-400 hover:text-red-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                    title="Remove file"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2 text-center">
+                <FileText className="mx-auto h-10 w-10 text-zinc-400" />
+                <div className="flex text-sm text-zinc-650 justify-center items-center gap-1">
+                  <label
+                    htmlFor="resume"
+                    className="relative cursor-pointer rounded-md font-semibold text-blue-600 underline hover:text-blue-800 transition-colors"
+                  >
+                    <span>Upload a file</span>
+                    <input
+                      id="resume"
+                      type="file"
+                      accept=".pdf"
+                      className="sr-only"
+                      {...register("resume", {
+                        required: "Resume is required",
+                        validate: (fileList) => {
+                          if (!fileList || fileList.length === 0) return "Resume is required";
+                          const file = fileList[0];
+                          const isValidType = file.type === "application/pdf" || file.name.endsWith(".pdf");
+                          return isValidType || "Only PDF files are allowed";
+                        },
+                      })}
+                    />
+                  </label>
+                  <span className="text-zinc-500">or drag and drop</span>
+                </div>
+                <p className="text-xs text-zinc-400">PDF format up to 10MB</p>
+              </div>
+            )}
           </div>
           {errors.resume && (
             <p className="mt-1 text-xs text-red-500">{errors.resume.message}</p>

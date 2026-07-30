@@ -579,26 +579,26 @@ export default function SignupForm() {
                 )}
               </div>
 
-              {/* Education Dropdown */}
+              {/* Education Free Text Input */}
               <div>
                 <label htmlFor="education" className="block text-xs font-bold text-zinc-650 dark:text-zinc-300 uppercase tracking-wide">
-                  Highest Education
+                  Degree / Education
                 </label>
                 <div className="relative mt-1">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                     <GraduationCap className="h-4 w-4 text-zinc-400" />
                   </div>
-                  <select
+                  <input
                     id="education"
+                    type="text"
+                    placeholder="e.g. Bachelor of Science in Computer Science"
                     className="block w-full rounded-xl border border-zinc-350 bg-white min-h-[44px] py-2.5 pl-10 pr-3 text-base focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-                    {...register("education", { required: "Education is required" })}
-                  >
-                    <option value="High School">High School</option>
-                    <option value="Bachelors">Bachelors</option>
-                    <option value="Masters">Masters</option>
-                    <option value="PhD">PhD</option>
-                  </select>
+                    {...register("education", { required: "Exact degree / education is required" })}
+                  />
                 </div>
+                {errors.education && (
+                  <p className="mt-1 text-xs text-red-500">{errors.education.message}</p>
+                )}
               </div>
 
               {/* Age */}

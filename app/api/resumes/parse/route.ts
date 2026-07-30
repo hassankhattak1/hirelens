@@ -36,7 +36,7 @@ const COMMON_SKILLS = [
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { resumeText } = body;
+    const { resumeText, userEducation } = body;
 
     if (!resumeText) {
       return NextResponse.json(
@@ -59,26 +59,39 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. Extract education using keyword matching
-    let education = "High School";
-    if (textLower.includes("phd") || textLower.includes("ph.d") || textLower.includes("doctorate")) {
-      education = "PhD";
-    } else if (
-      textLower.includes("master") ||
-      textLower.includes("m.s.") ||
-      /\bms\b/.test(textLower) ||
-      textLower.includes("mba")
-    ) {
-      education = "Masters";
-    } else if (
-      textLower.includes("bachelor") ||
-      textLower.includes("b.s.") ||
-      /\bbs\b/.test(textLower) ||
-      textLower.includes("btech") ||
-      textLower.includes("b.e.") ||
-      textLower.includes("degree")
-    ) {
-      education = "Bachelors";
+    // 2. Extract education: form-entered free-text value takes priority when available
+    let education = "Not specified";
+
+    if (userEducation && typeof userEducation === "string" && userEducation.trim()) {
+      education = userEducation.trim();
+    } else {
+      // Fallback: try extracting exact degree regex patterns from resume text
+      const degreeRegex = /(Bachelor|Master|Doctor|Ph\.?D|B\.?S|M\.?S|B\.?E|B\.?Tech|Associate)\s+(of|in)?\s+([A-Za-z\s]{3,30})/i;
+      const degreeMatch = resumeText.match(degreeRegex);
+
+      if (degreeMatch) {
+        education = degreeMatch[0].trim();
+      } else if (textLower.includes("phd") || textLower.includes("ph.d") || textLower.includes("doctorate")) {
+        education = "Doctor of Philosophy (PhD)";
+      } else if (
+        textLower.includes("master") ||
+        textLower.includes("m.s.") ||
+        /\bms\b/.test(textLower) ||
+        textLower.includes("mba")
+      ) {
+        education = "Master's Degree";
+      } else if (
+        textLower.includes("bachelor") ||
+        textLower.includes("b.s.") ||
+        /\bbs\b/.test(textLower) ||
+        textLower.includes("btech") ||
+        textLower.includes("b.e.") ||
+        textLower.includes("degree")
+      ) {
+        education = "Bachelor's Degree";
+      } else if (textLower.includes("high school")) {
+        education = "High School Diploma";
+      }
     }
 
     // 3. Extract skills
