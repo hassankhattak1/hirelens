@@ -26,12 +26,37 @@ import {
   MessageSquare
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import ChatDrawer from "@/components/ChatDrawer";
 
 interface NavbarUser {
   name: string;
   email: string;
   role: string;
   avatarUrl?: string | null;
+}
+
+interface NotificationItem {
+  id: string;
+  type: string;
+  userName?: string;
+  personId?: string;
+  prefixText?: string;
+  suffixText?: string;
+  content: string;
+  read: boolean;
+  created_at: string;
+  appId?: string;
+  jobTitle?: string;
+}
+
+interface MessageFeedItem {
+  id: string; // Application ID
+  title: string; // Job Title
+  personName: string;
+  personId?: string;
+  text: string;
+  read: boolean;
+  timestamp: string;
 }
 
 export default function Navbar() {
@@ -44,12 +69,14 @@ export default function Navbar() {
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
   const [showMsgDropdown, setShowMsgDropdown] = useState(false);
 
-  const [notifications, setNotifications] = useState<
-    { id: string; type: string; content: string; read: boolean; created_at: string }[]
-  >([]);
-  const [messagesList, setMessagesList] = useState<
-    { id: string; title: string; subtitle: string; text: string; read: boolean; timestamp: string }[]
-  >([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [messagesList, setMessagesList] = useState<MessageFeedItem[]>([]);
+
+  // Live Chat drawer state in Navbar
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [activeChatAppId, setActiveChatAppId] = useState<string | null>(null);
+  const [activeChatTitle, setActiveChatTitle] = useState("");
+  const [activeChatSubtitle, setActiveChatSubtitle] = useState("");
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(false);
@@ -85,7 +112,7 @@ export default function Navbar() {
 
           const { data: profileData } = await supabase
             .from("job_seeker_profiles")
-            .select("location, education, skills, resume_url, linkedin_url, portfolio_url")
+            .select("location, education, skills, resume_url, linkedin_url, portfolio_url, profile_picture_url")
             .eq("user_id", authUser.id)
             .maybeSingle();
 
@@ -99,7 +126,7 @@ export default function Navbar() {
             resumeUrl: profileData?.resume_url || null,
             linkedinUrl: profileData?.linkedin_url || "",
             portfolioUrl: profileData?.portfolio_url || "",
-            avatarUrl: user.avatarUrl,
+            avatarUrl: profileData?.profile_picture_url || user.avatarUrl,
           });
         }
       } catch (err) {
@@ -107,6 +134,73 @@ export default function Navbar() {
       } finally {
         setLoadingProfile(false);
       }
+    }
+  };
+
+  // Open candidate or user profile report modal when clicking their name
+  const handleOpenPersonProfile = async (e: React.MouseEvent, personId?: string, personName?: string) => {
+    e.stopPropagation();
+    setLoadingProfile(true);
+    setShowProfileModal(true);
+    setShowNotifDropdown(false);
+    setShowMsgDropdown(false);
+
+    try {
+      let targetUserId = personId;
+
+      if (!targetUserId && personName) {
+        const { data: foundUser } = await supabase
+          .from("users")
+          .select("id")
+          .ilike("full_name", personName)
+          .maybeSingle();
+
+        targetUserId = foundUser?.id;
+      }
+
+      if (targetUserId) {
+        const { data: dbUser } = await supabase
+          .from("users")
+          .select("full_name, email, phone, role")
+          .eq("id", targetUserId)
+          .single();
+
+        const { data: profileData } = await supabase
+          .from("job_seeker_profiles")
+          .select("location, education, skills, resume_url, linkedin_url, portfolio_url, profile_picture_url")
+          .eq("user_id", targetUserId)
+          .maybeSingle();
+
+        setFullProfile({
+          fullName: dbUser?.full_name || personName || "Candidate Profile",
+          email: dbUser?.email || "N/A",
+          phone: dbUser?.phone || "N/A",
+          location: profileData?.location || "Remote",
+          education: profileData?.education || "Not specified",
+          skills: profileData?.skills || [],
+          resumeUrl: profileData?.resume_url || null,
+          linkedinUrl: profileData?.linkedin_url || "",
+          portfolioUrl: profileData?.portfolio_url || "",
+          avatarUrl: profileData?.profile_picture_url || null,
+        });
+      } else {
+        setFullProfile({
+          fullName: personName || "Candidate Profile",
+          email: "Contact candidate via chat",
+          phone: "Not available",
+          location: "Remote",
+          education: "Higher Education",
+          skills: ["React", "TypeScript", "Node.js"],
+          resumeUrl: null,
+          linkedinUrl: "",
+          portfolioUrl: "",
+          avatarUrl: null,
+        });
+      }
+    } catch (err) {
+      console.error("Failed to load candidate profile:", err);
+    } finally {
+      setLoadingProfile(false);
     }
   };
 
@@ -193,7 +287,7 @@ export default function Navbar() {
         if (!authUser) return;
 
         // 1. Fetch from notifications table (with fallback feed)
-        let notifItems: { id: string; type: string; content: string; read: boolean; created_at: string }[] = [];
+        let notifItems: NotificationItem[] = [];
         try {
           const { data: notifData } = await supabase
             .from("notifications")
@@ -213,19 +307,28 @@ export default function Navbar() {
           if (user.role === "job_seeker") {
             const { data: apps } = await supabase
               .from("applications")
-              .select("id, eligibility_status, applied_at, jobs(title)")
+              .select("id, eligibility_status, applied_at, jobs(title, users!hr_id(id, full_name))")
               .eq("job_seeker_id", authUser.id)
               .order("applied_at", { ascending: false })
               .limit(5);
 
             if (apps && apps.length > 0) {
-              notifItems = apps.map((app: any) => ({
-                id: app.id,
-                type: "application_update",
-                content: `Application status for "${app.jobs?.title || 'Job'}" is currently ${app.eligibility_status === 'eligible' ? 'Eligible' : 'Under Review'}.`,
-                read: false,
-                created_at: app.applied_at || new Date().toISOString(),
-              }));
+              notifItems = apps.map((app: any) => {
+                const recruiterName = app.jobs?.users?.full_name || "Recruiter";
+                return {
+                  id: app.id,
+                  type: "application_update",
+                  userName: recruiterName,
+                  personId: app.jobs?.users?.id,
+                  prefixText: `Application for "${app.jobs?.title || 'Job'}" was updated by `,
+                  suffixText: ` to ${app.eligibility_status === 'eligible' ? 'Eligible' : 'Under Review'}.`,
+                  content: `Application for "${app.jobs?.title || 'Job'}" was updated by ${recruiterName}.`,
+                  read: false,
+                  created_at: app.applied_at || new Date().toISOString(),
+                  appId: app.id,
+                  jobTitle: app.jobs?.title,
+                };
+              });
             }
           } else if (user.role === "hr") {
             const { data: jobs } = await supabase.from("jobs").select("id").eq("hr_id", authUser.id);
@@ -233,19 +336,28 @@ export default function Navbar() {
             if (jobIds.length > 0) {
               const { data: apps } = await supabase
                 .from("applications")
-                .select("id, applied_at, users!job_seeker_id(full_name), jobs(title)")
+                .select("id, applied_at, job_seeker_id, users!job_seeker_id(id, full_name), jobs(title)")
                 .in("job_id", jobIds)
                 .order("applied_at", { ascending: false })
                 .limit(5);
 
               if (apps && apps.length > 0) {
-                notifItems = apps.map((app: any) => ({
-                  id: app.id,
-                  type: "new_application",
-                  content: `${app.users?.full_name || 'Candidate'} submitted an application for ${app.jobs?.title || 'your position'}.`,
-                  read: false,
-                  created_at: app.applied_at || new Date().toISOString(),
-                }));
+                notifItems = apps.map((app: any) => {
+                  const candidateName = app.users?.full_name || "Candidate";
+                  return {
+                    id: app.id,
+                    type: "new_application",
+                    userName: candidateName,
+                    personId: app.job_seeker_id || app.users?.id,
+                    prefixText: "",
+                    suffixText: ` submitted an application for ${app.jobs?.title || 'your job opening'}.`,
+                    content: `${candidateName} submitted an application for ${app.jobs?.title || 'your position'}.`,
+                    read: false,
+                    created_at: app.applied_at || new Date().toISOString(),
+                    appId: app.id,
+                    jobTitle: app.jobs?.title,
+                  };
+                });
               }
             }
           }
@@ -265,13 +377,14 @@ export default function Navbar() {
         setNotifications(notifItems);
 
         // 2. Fetch messages feed from applications chat history
-        let msgs: { id: string; title: string; subtitle: string; text: string; read: boolean; timestamp: string }[] = [];
+        let msgs: MessageFeedItem[] = [];
         let query = supabase.from("applications").select(`
           id,
           parsed_data,
           applied_at,
-          jobs (title),
-          users!job_seeker_id (full_name)
+          job_seeker_id,
+          jobs (title, hr_id, users!hr_id(id, full_name)),
+          users!job_seeker_id (id, full_name)
         `);
 
         if (user.role === "job_seeker") {
@@ -282,15 +395,32 @@ export default function Navbar() {
         if (chatApps) {
           chatApps.forEach((app: any) => {
             const history = app.parsed_data?.chat_history || [];
+            const personName = user.role === "hr"
+              ? app.users?.full_name || "Candidate"
+              : app.jobs?.users?.full_name || "Recruiter";
+            
+            const personId = user.role === "hr" ? app.job_seeker_id : app.jobs?.hr_id;
+
             if (history.length > 0) {
               const lastMsg = history[history.length - 1];
               msgs.push({
                 id: app.id,
-                title: app.jobs?.title || "Job Chat",
-                subtitle: app.users?.full_name || "Applicant",
+                title: app.jobs?.title || "Job Position",
+                personName,
+                personId,
                 text: lastMsg.text,
-                read: lastMsg.sender === user.role, // Unread if sent by other party
+                read: lastMsg.sender === user.role,
                 timestamp: lastMsg.timestamp || app.applied_at,
+              });
+            } else {
+              msgs.push({
+                id: app.id,
+                title: app.jobs?.title || "Job Position",
+                personName,
+                personId,
+                text: "Click to start live conversation...",
+                read: true,
+                timestamp: app.applied_at,
               });
             }
           });
@@ -416,17 +546,49 @@ export default function Navbar() {
                             notifications.map((item) => (
                               <div
                                 key={item.id}
-                                onClick={() => markNotifRead(item.id)}
-                                className={`p-2.5 rounded-xl text-xs transition-colors cursor-pointer ${
+                                className={`p-3 rounded-xl text-xs transition-colors border ${
                                   !item.read
-                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white font-bold border-l-2 border-indigo-600"
-                                    : "bg-zinc-50/50 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400"
+                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
+                                    : "bg-zinc-50/50 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800"
                                 }`}
                               >
-                                <p className="leading-snug">{item.content}</p>
-                                <span className="block text-[9px] text-zinc-400 mt-1 font-normal">
-                                  {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                                </span>
+                                <p className="leading-relaxed">
+                                  {item.prefixText}
+                                  {item.userName ? (
+                                    <strong
+                                      onClick={(e) => {
+                                        markNotifRead(item.id);
+                                        handleOpenPersonProfile(e, item.personId, item.userName);
+                                      }}
+                                      className="font-extrabold text-indigo-650 dark:text-indigo-400 hover:underline cursor-pointer"
+                                    >
+                                      {item.userName}
+                                    </strong>
+                                  ) : null}
+                                  <span className="font-normal">{item.suffixText || item.content}</span>
+                                </p>
+
+                                <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-zinc-100 dark:border-zinc-800 text-[10px]">
+                                  <span className="text-zinc-400 font-normal">
+                                    {new Date(item.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                  </span>
+                                  {item.appId && (
+                                    <button
+                                      onClick={() => {
+                                        markNotifRead(item.id);
+                                        setActiveChatAppId(item.appId!);
+                                        setActiveChatTitle(item.jobTitle || "Job Application");
+                                        setActiveChatSubtitle(`Chat with ${item.userName || "User"}`);
+                                        setIsChatOpen(true);
+                                        setShowNotifDropdown(false);
+                                      }}
+                                      className="inline-flex items-center gap-1 font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 cursor-pointer"
+                                    >
+                                      <MessageSquare className="h-3 w-3" />
+                                      Chat
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             ))
                           )}
@@ -474,24 +636,45 @@ export default function Navbar() {
                             <p className="text-xs text-zinc-400 text-center py-4">No message history yet</p>
                           ) : (
                             messagesList.map((msg) => (
-                              <Link
+                              <div
                                 key={msg.id}
-                                href={getDashboardUrl()}
-                                onClick={() => setShowMsgDropdown(false)}
-                                className={`block p-2.5 rounded-xl text-xs transition-colors ${
+                                onClick={() => {
+                                  setActiveChatAppId(msg.id);
+                                  setActiveChatTitle(msg.title);
+                                  setActiveChatSubtitle(`Chat with ${msg.personName}`);
+                                  setIsChatOpen(true);
+                                  setShowMsgDropdown(false);
+                                }}
+                                className={`block p-3 rounded-xl text-xs transition-all cursor-pointer border ${
                                   !msg.read
-                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white font-bold border-l-2 border-indigo-600"
-                                    : "bg-zinc-50/50 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400"
+                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
+                                    : "bg-white dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                                 }`}
                               >
-                                <div className="flex justify-between items-center mb-0.5">
-                                  <span className="font-bold text-zinc-900 dark:text-white">{msg.title}</span>
-                                  <span className="text-[9px] text-zinc-400 font-normal">
+                                <div className="flex justify-between items-start gap-2 mb-1">
+                                  <div>
+                                    <strong
+                                      onClick={(e) => handleOpenPersonProfile(e, msg.personId, msg.personName)}
+                                      className="font-extrabold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
+                                    >
+                                      {msg.personName}
+                                    </strong>
+                                    <span className="text-[11px] text-zinc-500 font-normal ml-1">• {msg.title}</span>
+                                  </div>
+                                  <span className="text-[9px] text-zinc-400 font-normal shrink-0">
                                     {new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                   </span>
                                 </div>
-                                <p className="text-zinc-500 truncate">{msg.text}</p>
-                              </Link>
+
+                                <p className="text-zinc-600 dark:text-zinc-300 text-xs font-normal truncate mt-1">{msg.text}</p>
+                                
+                                <div className="mt-2 flex items-center justify-end">
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                                    <MessageSquare className="h-3 w-3" />
+                                    Open Chat Window →
+                                  </span>
+                                </div>
+                              </div>
                             ))
                           )}
                         </motion.div>
@@ -855,6 +1038,16 @@ export default function Navbar() {
         </AnimatePresence>
       </header>
 
+      {/* Global Interactive Chat Drawer */}
+      <ChatDrawer
+        applicationId={activeChatAppId}
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        currentUserRole={user?.role === "hr" ? "hr" : "seeker"}
+        title={activeChatTitle}
+        subtitle={activeChatSubtitle}
+      />
+
       {/* Profile Report Modal (Candidate report sheet) */}
       <AnimatePresence>
         {showProfileModal && (
@@ -1077,7 +1270,7 @@ export default function Navbar() {
 
                   </div>
                 ) : (
-                  <div className="text-center py-10 text-sm text-zinc-500">
+                  <div className="text-center py-10 text-sm text-zinc-550">
                     Failed to fetch full candidate report sheet.
                   </div>
                 )}
