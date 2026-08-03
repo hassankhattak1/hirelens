@@ -5,8 +5,8 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { 
-  LayoutDashboard, 
+import {
+  LayoutDashboard,
   Search,
   X,
   Settings,
@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ChatDrawer from "@/components/ChatDrawer";
+import Logo from "@/components/Logo";
 
 interface NavbarUser {
   name: string;
@@ -398,7 +399,7 @@ export default function Navbar() {
             const personName = user.role === "hr"
               ? app.users?.full_name || "Candidate"
               : app.jobs?.users?.full_name || "Recruiter";
-            
+
             const personId = user.role === "hr" ? app.job_seeker_id : app.jobs?.hr_id;
 
             if (history.length > 0) {
@@ -452,23 +453,16 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full transition-all duration-300 py-3 bg-transparent pointer-events-none">
-        <div 
-          className={`mx-auto flex items-center justify-between transition-all duration-300 pointer-events-auto ${
-            scrolled 
-              ? "max-w-5xl rounded-full border border-zinc-200/80 bg-white/70 shadow-md backdrop-blur-xl px-6 md:px-8 py-2.5 dark:border-zinc-800/85 dark:bg-zinc-950/70"
-              : "max-w-7xl border-b border-transparent bg-transparent px-4 sm:px-6 lg:px-8 py-4"
-          }`}
+        <div
+          className={`mx-auto flex items-center justify-between transition-all duration-300 pointer-events-auto ${scrolled
+            ? "max-w-5xl rounded-full border border-zinc-200/80 bg-white/70 shadow-md backdrop-blur-xl px-6 md:px-8 py-2.5 dark:border-zinc-800/85 dark:bg-zinc-950/70"
+            : "max-w-7xl border-b border-transparent bg-transparent px-4 sm:px-6 lg:px-8 py-4"
+            }`}
         >
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group pointer-events-auto">
-            <div className="h-7 w-7 rounded-lg bg-gradient-to-tr from-blue-600 via-violet-600 to-indigo-600 p-[1px] shadow-sm shrink-0">
-              <div className="h-full w-full rounded-[7px] bg-white dark:bg-zinc-950 flex items-center justify-center font-black text-xs bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                HL
-              </div>
-            </div>
-            <span className="text-lg font-black bg-gradient-to-r from-blue-600 via-violet-600 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-violet-400 dark:to-indigo-400 tracking-tight">
-              HireLens
-            </span>
+            <Logo size={32} />
+
           </Link>
 
           {/* Desktop Guest Navigation Links */}
@@ -546,11 +540,10 @@ export default function Navbar() {
                             notifications.map((item) => (
                               <div
                                 key={item.id}
-                                className={`p-3 rounded-xl text-xs transition-colors border ${
-                                  !item.read
-                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
-                                    : "bg-zinc-50/50 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800"
-                                }`}
+                                className={`p-3 rounded-xl text-xs transition-colors border ${!item.read
+                                  ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
+                                  : "bg-zinc-50/50 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800"
+                                  }`}
                               >
                                 <p className="leading-relaxed">
                                   {item.prefixText}
@@ -645,11 +638,10 @@ export default function Navbar() {
                                   setIsChatOpen(true);
                                   setShowMsgDropdown(false);
                                 }}
-                                className={`block p-3 rounded-xl text-xs transition-all cursor-pointer border ${
-                                  !msg.read
-                                    ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
-                                    : "bg-white dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
-                                }`}
+                                className={`block p-3 rounded-xl text-xs transition-all cursor-pointer border ${!msg.read
+                                  ? "bg-indigo-50/80 dark:bg-indigo-950/40 text-zinc-900 dark:text-white border-indigo-200 dark:border-indigo-800/60"
+                                  : "bg-white dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border-zinc-150 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                                  }`}
                               >
                                 <div className="flex justify-between items-start gap-2 mb-1">
                                   <div>
@@ -667,7 +659,7 @@ export default function Navbar() {
                                 </div>
 
                                 <p className="text-zinc-600 dark:text-zinc-300 text-xs font-normal truncate mt-1">{msg.text}</p>
-                                
+
                                 <div className="mt-2 flex items-center justify-end">
                                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
                                     <MessageSquare className="h-3 w-3" />
@@ -1108,7 +1100,7 @@ export default function Navbar() {
                   </div>
                 ) : fullProfile ? (
                   <div className="space-y-8">
-                    
+
                     {/* Summary & Overview */}
                     <div className="space-y-3">
                       <h4 className="text-xs font-black uppercase tracking-widest text-indigo-650 dark:text-indigo-400 border-b border-zinc-200 dark:border-zinc-800 pb-1.5">
@@ -1121,7 +1113,7 @@ export default function Navbar() {
 
                     {/* Two-Column Details Sheet */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      
+
                       {/* Column 1: Identity & Credentials */}
                       <div className="space-y-4">
                         <h5 className="text-xs font-extrabold uppercase tracking-wider text-zinc-400">

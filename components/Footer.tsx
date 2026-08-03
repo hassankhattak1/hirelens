@@ -1,25 +1,16 @@
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-zinc-200/60 bg-white py-16 mt-auto relative z-25">
+    <footer className="w-full border-t border-zinc-200/60 bg-white dark:bg-zinc-950 dark:border-zinc-800/60 py-16 mt-auto relative z-25">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 sm:gap-8 pb-12 border-b border-zinc-200/60">
-          
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 sm:gap-8 pb-12 border-b border-zinc-200/60 dark:border-zinc-800/60">
+
           {/* Brand Col */}
           <div className="space-y-4 col-span-1 md:col-span-1">
             <Link href="/" className="flex items-center group">
-              <div className="relative flex items-center justify-center overflow-hidden bg-transparent p-0">
-                <Image 
-                  src="/logo.png" 
-                  alt="HireLens Logo" 
-                  width={124}
-                  height={34}
-                  quality={100}
-                  className="h-8.5 w-auto object-contain transition-all duration-500" 
-                />
-              </div>
+              <Logo size={34} />
             </Link>
             <p className="text-xs text-zinc-500 leading-relaxed max-w-[200px]">
               Next-generation hiring and career matching analytics.
@@ -81,10 +72,10 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs text-zinc-655">
               <li>
-                <a 
-                  href="https://wa.me/923484477949" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://wa.me/923484477949"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-indigo-600 transition-colors"
                 >
                   Contact Support
